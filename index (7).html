@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vũ Trụ FZD — Sao Thiên Lang & Ngày Hội Tụ Thiên Văn (Syzygy)</title>
+  <style>
+    :root {
+      --bg-void: #040711;
+      --panel-bg: rgba(9, 15, 32, 0.8);
+      --panel-border: rgba(148, 197, 255, 0.24);
+      --text-main: #eef5ff;
+      --text-muted: #9bb0d3;
+      --accent-sirius: #7dd3fc;
+      --accent-gold: #fbbf24;
+      --accent-syzygy: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-void);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      user-select: none;
+    }
+
+    #spaceCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+
+    #spaceCanvas:active {
+      cursor: grabbing;
+    }
+
+    .hover-zone {
+      position: fixed;
+      z-index: 20;
+      pointer-events: auto;
+    }
+
+    .hover-zone--top-left {
+      top: 0;
+      left: 0;
+      padding: 16px;
+      max-width: min(410px, 94vw);
+    }
+
+    .hover-zone--top-right {
+      top: 0;
+      right: 0;
+      padding: 16px;
+      max-width: min(390px, 94vw);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .hover-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(10, 17, 36, 0.56);
+      border: 1px solid rgba(148, 197, 255, 0.18);
+      color: var(--text-muted);
+      font-size: 12px;
+      backdrop-filter: blur(8px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .dashboard-card {
+      margin-top: 10px;
+      width: 100%;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      max-height: calc(100vh - 96px);
+      overflow-y: auto;
+    }
+
+    .hover-zone:hover .dashboard-card,
+    .hover-zone:focus-within .dashboard-card {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    h2 {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      margin-bottom: 10px;
+      color: var(--accent-sirius);
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      background: rgba(15, 25, 52, 0.85);
+      border: 1px solid rgba(148, 197, 255, 0.25);
+      border-radius: 10px;
+      color: var(--text-main);
+      padding: 8px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent-sirius);
+    }
+
+    button {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    button:hover {
+      background: rgba(56, 189, 248, 0.28);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button.active {
+      background: rgba(251, 191, 36, 0.24);
+      border-color: rgba(251, 191, 36, 0.65);
+      color: #fef3c7;
+    }
+
+    .meta-box {
+      background: rgba(13, 22, 46, 0.65);
+      border: 1px solid rgba(148, 197, 255, 0.14);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      margin-top: 8px;
+    }
+
+    .meta-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .meta-label {
+      color: var(--text-muted);
+    }
+
+    .fun-fact {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(148, 197, 255, 0.18);
+      color: #dbeafe;
+      font-size: 12px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent-sirius);
+      margin-bottom: 6px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(2, 6, 16, 0.58);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: min(460px, 100%);
+      background: rgba(10, 17, 36, 0.95);
+      border: 1px solid rgba(148, 197, 255, 0.28);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .close-btn {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .chat-log {
+      max-height: 150px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 10px 0;
+      padding: 8px;
+      border-radius: 10px;
+      background: rgba(5, 10, 22, 0.7);
+      border: 1px solid rgba(148, 197, 255, 0.12);
+      font-size: 12.5px;
+    }
+
+    .chat-msg {
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .game-box {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      font-size: 12.5px;
+    }
+
+    .astro-list {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 140px;
+      overflow-y: auto;
+      font-size: 12px;
+    }
+
+    .astro-item {
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: rgba(148, 197, 255, 0.09);
+      border: 1px solid rgba(148, 197, 255, 0.14);
+    }
+
+    .bottom-toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      pointer-events: none;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(9, 15, 32, 0.65);
+      border: 1px solid rgba(148, 197, 255, 0.16);
+      color: var(--text-muted);
+      font-size: 12px;
+      backdrop-filter: blur(8px);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="spaceCanvas"></canvas>
+
+  <div class="hover-zone hover-zone--top-left" id="leftHoverZone">
+    <div class="hover-hint">✦ Rê chuột để mở Bảng Sao & Khoảng Cách Thiên Lang</div>
+    <div class="dashboard-card">
+      <h2>Vì Sao Của Bạn & Sao Thiên Lang (Sirius)</h2>
+      <div class="row">
+        <input id="starNameInput" type="text" placeholder="Nhập tên hoặc tên sao thật (Vega, Polaris, Altair...)" />
+        <button id="assignNameBtn">Gán tên</button>
+      </div>
+      <div class="row">
+        <button id="randomStarBtn">🎲 Chọn vì sao ngẫu nhiên</button>
+        <button id="toggleCurvesBtn" class="active">〰 Đường cong & Vệt sao</button>
+      </div>
+
+      <div class="meta-box" id="userStarInfo"></div>
+
+      <div class="meta-box">
+        <div class="meta-line">
+          <span class="meta-label">Khoảng cách tới Thiên Lang:</span>
+          <strong id="distanceReadout">-- ly</strong>
+        </div>
+        <div class="meta-line">
+          <span class="meta-label">Vệt giải thưởng Thiên Lang:</span>
+          <strong id="awardsCountReadout">112 danh hiệu (vệt sao chổi)</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hover-zone hover-zone--top-right" id="rightHoverZone">
+    <div class="hover-hint">✦ Rê chuột để mở Ngày Hội Tụ Thiên Văn (Syzygy)</div>
+    <div class="dashboard-card">
+      <h2>Ngày Hội Tụ Thiên Văn (Stellar Syzygy)</h2>
+      <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px; line-height: 1.45;">
+        Tham chiếu <strong>Syzygy</strong> &amp; <strong>Conjunction</strong>: Khi có ngày đánh giải, Trái Đất làm trung tâm, các vì sao quy tụ và thu ngắn khoảng cách tới Thiên Lang.
+      </p>
+      <div class="row">
+        <button id="toggleSyzygyBtn" style="width: 100%;">🌍 Bật Ngày Hội Tụ Thiên Văn (Đánh Giải)</button>
+      </div>
+
+      <div id="matchControls" style="display: none;">
+        <div class="row">
+          <input id="matchLabelInput" type="text" value="WTT Finals — Tín hiệu Trái Đất" placeholder="Tên trận / giải đấu" />
+        </div>
+        <div class="row">
+          <input id="scoreInput" type="text" value="FZD 4 - 2" placeholder="Tỉ số hiện tại (vd: FZD 4 - 2)" />
+          <button id="pulseScoreBtn">📡 Phát sóng</button>
+        </div>
+      </div>
+
+      <div class="meta-box" style="margin-top: 6px;">
+        <div style="color: var(--accent-gold); font-weight: 600; margin-bottom: 4px;">Cột mốc & Giải thưởng</div>
+        <div style="font-size: 12px; color: var(--text-muted); line-height: 1.45;">
+          Rê chuột hoặc bấm vào các điểm sáng dọc quỹ đạo Thiên Lang để xem cột mốc và chuỗi vệt sáng hơn 100 giải thưởng.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-toast" id="statusToast">
+    Milky Way • Kéo để xoay góc nhìn • Rê chuột góc trên để mở bảng • Bấm vào ngôi sao để tương tác
+  </div>
+
+  <div class="modal-backdrop" id="starModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="badge" id="modalBadge">Ngôi sao</span>
+          <h2 id="modalTitle" style="margin: 0; font-size: 16px;">Tên ngôi sao</h2>
+        </div>
+        <button class="close-btn" id="closeModalBtn">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const REAL_STARS = {
+      vega: {
+        name: "Vega (Alpha Lyrae)",
+        scientific: "α Lyrae",
+        distanceLy: 25.04,
+        mag: "0.03",
+        fact: "Vega từng là sao Cực Bắc của Trái Đất khoảng 12.000 năm trước và sẽ trở lại vai trò này sau ~13.700 năm nữa (NASA).",
+        color: "#bae6fd"
+      },
+      betelgeuse: {
+        name: "Betelgeuse (Alpha Orionis)",
+        scientific: "α Orionis",
+        distanceLy: 548,
+        mag: "0.50",
+        fact: "Betelgeuse là sao siêu khổng lồ đỏ ở chòm Lạp Hộ (Orion), nếu đặt ở vị trí Mặt Trời nó sẽ nuốt chửng quỹ đạo Sao Hỏa và có thể cả Sao Mộc (ESA/NASA).",
+        color: "#fca5a5"
+      },
+      polaris: {
+        name: "Polaris (Sao Bắc Đẩu)",
+        scientific: "α Ursae Minoris",
+        distanceLy: 433,
+        mag: "1.98",
+        fact: "Polaris thực chất là một hệ sao ba nằm gần cực bắc thiên cầu hiện tại của Trái Đất (NASA).",
+        color: "#fef08a"
+      },
+      altair: {
+        name: "Altair (Alpha Aquilae)",
+        scientific: "α Aquilae",
+        distanceLy: 16.73,
+        mag: "0.76",
+        fact: "Altair tự quay quanh trục cực nhanh — chỉ mất khoảng 9–10 giờ cho một vòng (so với ~25 ngày của Mặt Trời).",
+        color: "#e0f2fe"
+      },
+      canopus: {
+        name: "Canopus (Alpha Carinae)",
+        scientific: "α Carinae",
+        distanceLy: 310,
+        mag: "-0.74",
+        fact: "Canopus là ngôi sao sáng thứ hai trên bầu trời đêm sau Sao Thiên Lang (Sirius) và thường dùng làm mốc định hướng tàu vũ trụ.",
+        color: "#fffbeb"
+      },
+      rigel: {
+        name: "Rigel (Beta Orionis)",
+        scientific: "β Orionis",
+        distanceLy: 860,
+        mag: "0.13",
+        fact: "Rigel là sao siêu khổng lồ xanh có độ sáng thực gấp hàng chục nghìn lần Mặt Trời.",
+        color: "#93c5fd"
+      },
+      arcturus: {
+        name: "Arcturus (Alpha Boötis)",
+        scientific: "α Boötis",
+        distanceLy: 36.7,
+        mag: "-0.05",
+        fact: "Arcturus là sao khổng lồ đỏ sáng nhất bầu trời Bắc bán cầu và di chuyển qua ngân hà với tốc độ rất cao so với lân cận.",
+        color: "#fdba74"
+      },
+      antares: {
+        name: "Antares (Alpha Scorpii)",
+        scientific: "α Scorpii",
+        distanceLy: 550,
+        mag: "1.09",
+        fact: "Tên Antares mang nghĩa 'đối thủ của Sao Hỏa' do sắc đỏ cam rực rỡ tương đồng ở chòm Thiên Yết.",
+        color: "#f87171"
+      },
+      deneb: {
+        name: "Deneb (Alpha Cygni)",
+        scientific: "α Cygni",
+        distanceLy: 2615,
+        mag: "1.25",
+        fact: "Dù ở xa hơn nhiều sao sáng khác, Deneb vẫn sáng rực trên bầu trời vì công suất phát sáng cực lớn.",
+        color: "#e0e7ff"
+      },
+      spica: {
+        name: "Spica (Alpha Virginis)",
+        scientific: "α Virginis",
+        distanceLy: 250,
+        mag: "0.97",
+        fact: "Spica là hệ sao đôi gần nhau đến mức hai ngôi sao quay quanh nhau chỉ trong khoảng 4 ngày.",
+        color: "#bfdbfe"
+      },
+      aldebaran: {
+        name: "Aldebaran (Alpha Tauri)",
+        scientific: "α Tauri",
+        distanceLy: 65.3,
+        mag: "0.86",
+        fact: "Aldebaran là sao khổng lồ cam nằm theo đường ngắm của cụm sao mở Hyades nhưng ở gần Trái Đất hơn cụm này.",
+        color: "#fed7aa"
+      },
+      capella: {
+        name: "Capella (Alpha Aurigae)",
+        scientific: "α Aurigae",
+        distanceLy: 42.9,
+        mag: "0.08",
+        fact: "Capella thực ra gồm hai cặp sao đôi quay quanh nhau tạo thành hệ tứ sao sáng nổi bật ở chòm Ngự Phu.",
+        color: "#fef3c7"
+      },
+      procyon: {
+        name: "Procyon (Alpha Canis Minoris)",
+        scientific: "α Canis Minoris",
+        distanceLy: 11.46,
+        mag: "0.34",
+        fact: "Cùng với Sirius và Betelgeuse, Procyon hợp thành Tam giác Mùa Đông quen thuộc trên bầu trời đêm.",
+        color: "#f0f9ff"
+      },
+      fomalhaut: {
+        name: "Fomalhaut (Alpha Piscis Austrini)",
+        scientific: "α Piscis Austrini",
+        distanceLy: 25.13,
+        mag: "1.16",
+        fact: "Fomalhaut nổi tiếng với vành bụi mảnh bao quanh và từng là một trong những hệ sao đầu tiên được chụp ảnh vành bụi trực tiếp.",
+        color: "#dbeafe"
+      },
+      pollux: {
+        name: "Pollux (Beta Geminorum)",
+        scientific: "β Geminorum",
+        distanceLy: 33.78,
+        mag: "1.14",
+        fact: "Pollux là ngôi sao khổng lồ gần Trái Đất nhất và được xác nhận có ngoại hành tinh quay quanh.",
+        color: "#fde68a"
+      }
+    };
+
+    const RANDOM_STAR_POOL = Object.keys(REAL_STARS).map((key) => ({
+      key,
+      ...REAL_STARS[key]
+    }));
+
+    const MILESTONES = [
+      { year: 2012, title: "Khởi đầu hành trình tiên phong", note: "Bước chân đầu tiên vào đội tuyển quốc gia và tích lũy từng trận đấu." },
+      { year: 2016, title: "Vươn tầm đấu trường thế giới", note: "Khẳng định bản lĩnh trước các thử thách đỉnh cao." },
+      { year: 2021, title: "Bản lĩnh vượt áp lực", note: "Giữ vững nhịp thở và sự tập trung trong những thời khắc giằng co." },
+      { year: 2024, title: "Đỉnh cao hội tụ ánh sáng", note: "Hoàn thiện bộ sưu tập danh hiệu lớn trong sự đồng hành của cộng đồng." }
+    ];
+
+    const AWARDS = Array.from({ length: 112 }, (_, idx) => {
+      const i = idx + 1;
+      const tier = i <= 15 ? "Danh hiệu đỉnh cao" : i <= 55 ? "Cúp & Vô địch giải đấu" : "Huy chương & Thành tích tích lũy";
+      return {
+        index: i,
+        title: `Giải thưởng #${i} — ${tier}`,
+        detail: `Điểm sáng #${i}/112 trong đuôi vệt sáng hành trình Sao Thiên Lang.`
+      };
+    });
+
+    const galaxyStars = Array.from({ length: 140 }, (_, i) => {
+      const arm = i % 4;
+      const radius = 95 + Math.pow(Math.random(), 0.78) * 340;
+      const baseAngle = (arm * Math.PI) / 2 + radius * 0.011 + (Math.random() - 0.5) * 0.48;
+      const hasOwner = i % 5 === 0;
+      const sampleNames = ["Lin", "Minh", "Kaito", "Sora", "Hana", "Leo", "Nova", "Zed", "Mei", "Tuan"];
+      return {
+        id: "star_" + i,
+        x: Math.cos(baseAngle) * radius,
+        y: Math.sin(baseAngle) * radius * 0.62,
+        z: (Math.random() - 0.5) * 140,
+        size: hasOwner ? 3.6 + Math.random() * 1.4 : 1.5 + Math.random() * 2.1,
+        color: hasOwner ? "#fde047" : (i % 3 === 0 ? "#bae6fd" : "#e2e8f0"),
+        owner: hasOwner ? sampleNames[i % sampleNames.length] : null,
+        message: hasOwner ? `Chào từ vì sao của ${sampleNames[i % sampleNames.length]}! Cùng cổ vũ nhé.` : null,
+        astroTitle: `Vật thể sao #${i + 101} (Milky Way Sector)`,
+        astroNote: i % 2 === 0
+          ? "Dải ngân hà Milky Way là thiên hà xoắn ốc có thanh chắn, chứa hàng trăm tỉ ngôi sao."
+          : "Khoảng cách giữa các ngôi sao thường được đo bằng năm ánh sáng (ly) — quãng đường ánh sáng đi trong 1 năm.",
+        userNotes: []
+      };
+    });
+
+    const state = {
+      mode: "galaxy",
+      syzygyBlend: 0,
+      showCurves: true,
+      userStar: {
+        label: "Ngôi sao của bạn",
+        starInfo: RANDOM_STAR_POOL[0],
+        isRealStar: true,
+        normalX: 165,
+        normalY: -85,
+        currentX: 165,
+        currentY: -85,
+        baseDistanceLy: 18.4
+      },
+      match: {
+        label: "WTT Finals — Tín hiệu Trái Đất",
+        score: "FZD 4 - 2",
+        pulseWave: 0
+      },
+      camera: {
+        rotX: 0,
+        rotY: 0,
+        targetRotX: 0,
+        targetRotY: 0,
+        zoom: 1,
+        targetZoom: 1,
+        isDragging: false,
+        dragStartX: 0,
+        dragStartY: 0,
+        movedDist: 0
+      },
+      earthRotation: 0,
+      time: 0,
+      selectedStarForModal: null
+    };
+
+    const canvas = document.getElementById("spaceCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const starNameInput = document.getElementById("starNameInput");
+    const assignNameBtn = document.getElementById("assignNameBtn");
+    const randomStarBtn = document.getElementById("randomStarBtn");
+    const toggleCurvesBtn = document.getElementById("toggleCurvesBtn");
+    const toggleSyzygyBtn = document.getElementById("toggleSyzygyBtn");
+    const matchControls = document.getElementById("matchControls");
+    const matchLabelInput = document.getElementById("matchLabelInput");
+    const scoreInput = document.getElementById("scoreInput");
+    const pulseScoreBtn = document.getElementById("pulseScoreBtn");
+    const userStarInfoEl = document.getElementById("userStarInfo");
+    const distanceReadoutEl = document.getElementById("distanceReadout");
+    const statusToastEl = document.getElementById("statusToast");
+
+    const starModal = document.getElementById("starModal");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const modalBadge = document.getElementById("modalBadge");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalBody = document.getElementById("modalBody");
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderUserStarCard() {
+      const s = state.userStar.starInfo;
+      userStarInfoEl.innerHTML = `
+        <div class="meta-line">
+          <span class="meta-label">Tên hiển thị:</span>
+          <strong>${escapeHtml(state.userStar.label)}</strong>
+        </div>
+        <div class="meta-line">
+          <span class="meta-label">Ngôi sao:</span>
+          <strong>${escapeHtml(s.name)}</strong>
+        </div>
+        <div class="meta-line">
+          <span class="meta-label">Tên khoa học:</span>
+          <span>${escapeHtml(s.scientific)}</span>
+        </div>
+        <div class="meta-line">
+          <span class="meta-label">Khoảng cách / Cấp sao:</span>
+          <span>${s.distanceLy} ly • Mag ${s.mag}</span>
+        </div>
+        <div class="fun-fact">🔭 <strong>Fun fact:</strong> ${escapeHtml(s.fact)}</div>
+      `;
+    }
+
+    function updateDistanceReadout() {
+      const normalDist = state.userStar.baseDistanceLy;
+      const activeDist = normalDist * (1 - 0.68 * state.syzygyBlend);
+      const suffix = state.syzygyBlend > 0.25 ? " (đã rút ngắn khi hội tụ)" : " (trạng thái thường)";
+      distanceReadoutEl.textContent = `${activeDist.toFixed(1)} ly${suffix}`;
+    }
+
+    function assignStarByName(rawName) {
+      const clean = (rawName || "").trim();
+      const lower = clean.toLowerCase();
+      const matchedKey = Object.keys(REAL_STARS).find((k) =>
+        lower.includes(k) || REAL_STARS[k].name.toLowerCase().includes(lower)
+      );
+
+      if (matchedKey) {
+        const real = REAL_STARS[matchedKey];
+        state.userStar.label = clean || real.name;
+        state.userStar.starInfo = { key: matchedKey, ...real };
+        state.userStar.isRealStar = true;
+        state.userStar.baseDistanceLy = Number((real.distanceLy * 0.22 + 6.5).toFixed(1));
+        statusToastEl.textContent = `Đã khớp ngôi sao thật ${real.name} cho "${state.userStar.label}"`;
+      } else {
+        const picked = RANDOM_STAR_POOL[Math.floor(Math.random() * RANDOM_STAR_POOL.length)];
+        state.userStar.label = clean || "Lữ khách Milky Way";
+        state.userStar.starInfo = picked;
+        state.userStar.isRealStar = false;
+        state.userStar.baseDistanceLy = Number((8.6 + Math.random() * 24).toFixed(1));
+        statusToastEl.textContent = `Đã gán vì sao ${picked.name} cho "${state.userStar.label}"`;
+      }
+
+      const angle = Math.random() * Math.PI * 2;
+      const rad = 135 + Math.random() * 90;
+      state.userStar.normalX = Math.cos(angle) * rad;
+      state.userStar.normalY = Math.sin(angle) * rad * 0.65;
+
+      renderUserStarCard();
+      updateDistanceReadout();
+    }
+
+    assignNameBtn.addEventListener("click", () => assignStarByName(starNameInput.value));
+    starNameInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") assignStarByName(starNameInput.value);
+    });
+
+    randomStarBtn.addEventListener("click", () => {
+      const picked = RANDOM_STAR_POOL[Math.floor(Math.random() * RANDOM_STAR_POOL.length)];
+      state.userStar.starInfo = picked;
+      if (!starNameInput.value.trim()) {
+        state.userStar.label = "Người khám phá ẩn danh";
+      }
+      state.userStar.baseDistanceLy = Number((8.6 + Math.random() * 24).toFixed(1));
+      renderUserStarCard();
+      updateDistanceReadout();
+      statusToastEl.textContent = `Ngẫu nhiên chọn: ${picked.name} (${picked.distanceLy} ly)`;
+    });
+
+    toggleCurvesBtn.addEventListener("click", () => {
+      state.showCurves = !state.showCurves;
+      toggleCurvesBtn.classList.toggle("active", state.showCurves);
+    });
+
+    toggleSyzygyBtn.addEventListener("click", () => {
+      state.mode = state.mode === "galaxy" ? "syzygy" : "galaxy";
+      const isSyzygy = state.mode === "syzygy";
+      toggleSyzygyBtn.classList.toggle("active", isSyzygy);
+      toggleSyzygyBtn.textContent = isSyzygy
+        ? "✨ Đang ở Ngày Hội Tụ Thiên Văn (Syzygy) — Bấm để về thường"
+        : "🌍 Bật Ngày Hội Tụ Thiên Văn (Đánh Giải)";
+      matchControls.style.display = isSyzygy ? "block" : "none";
+      if (isSyzygy) {
+        state.match.pulseWave = 0.01;
+        statusToastEl.textContent = "Ngày Hội Tụ Thiên Văn (Stellar Syzygy): Trái Đất làm trung tâm & phát sóng tỉ số!";
+      } else {
+        statusToastEl.textContent = "Đã trở về trạng thái Milky Way & Sao Thiên Lang thông thường";
+      }
+    });
+
+    pulseScoreBtn.addEventListener("click", () => {
+      state.match.label = matchLabelInput.value.trim() || "Ngày Hội Tụ Thiên Văn";
+      state.match.score = scoreInput.value.trim() || "FZD 4 - 2";
+      state.match.pulseWave = 0.01;
+      statusToastEl.textContent = `Trái Đất phát tín hiệu: ${state.match.label} • ${state.match.score}`;
+    });
+
+    function openStarModal(starObj) {
+      state.selectedStarForModal = starObj;
+      starModal.classList.add("open");
+
+      if (starObj.owner) {
+        modalBadge.textContent = "Vì sao của người dùng khác";
+        modalTitle.textContent = `★ ${starObj.owner} — ${starObj.astroTitle}`;
+        modalBody.innerHTML = `
+          <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">
+            Lời nhắn: "${escapeHtml(starObj.message)}"
+          </p>
+          <div class="chat-log" id="starChatLog">
+            <div class="chat-msg"><strong>${escapeHtml(starObj.owner)}:</strong> Xin chào lữ khách! Cùng theo dõi và cổ vũ nhé.</div>
+          </div>
+          <div class="row">
+            <input id="chatInput" type="text" placeholder="Gửi lời nhắn tới ${escapeHtml(starObj.owner)}..." />
+            <button id="sendChatBtn">Gửi</button>
+          </div>
+          <div class="game-box">
+            <div style="font-weight: 600; color: var(--accent-gold); margin-bottom: 6px;">🎮 Mini-game: Đuổi nhịp quỹ đạo</div>
+            <p style="margin-bottom: 8px;">Bấm "Chốt quỹ đạo" khi vòng sáng tiến gần tâm sao để ghi điểm cùng ${escapeHtml(starObj.owner)}!</p>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span>Điểm của bạn: <strong id="miniGameScore">0</strong></span>
+              <button id="playMiniGameBtn">⚡ Chốt quỹ đạo</button>
+            </div>
+          </div>
+        `;
+
+        let gameScore = 0;
+        const chatLog = document.getElementById("starChatLog");
+        const chatInput = document.getElementById("chatInput");
+        const sendChatBtn = document.getElementById("sendChatBtn");
+        const playMiniGameBtn = document.getElementById("playMiniGameBtn");
+        const miniGameScoreEl = document.getElementById("miniGameScore");
+
+        const sendMsg = () => {
+          const txt = chatInput.value.trim();
+          if (!txt) return;
+          chatLog.innerHTML += `<div class="chat-msg" style="background: rgba(251,191,36,0.14);"><strong>Bạn:</strong> ${escapeHtml(txt)}</div>`;
+          chatInput.value = "";
+          chatLog.scrollTop = chatLog.scrollHeight;
+        };
+
+        sendChatBtn.addEventListener("click", sendMsg);
+        chatInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") sendMsg();
+        });
+
+        playMiniGameBtn.addEventListener("click", () => {
+          gameScore += 10 + Math.floor(Math.random() * 15);
+          miniGameScoreEl.textContent = gameScore;
+          state.match.pulseWave = Math.max(state.match.pulseWave, 0.05);
+        });
+      } else {
+        modalBadge.textContent = "Vì sao chưa có người dùng";
+        modalTitle.textContent = `✦ ${starObj.astroTitle}`;
+        const renderNotesList = () =>
+          starObj.userNotes.length
+            ? starObj.userNotes.map((n) => `<div class="astro-item">📘 ${escapeHtml(n)}</div>`).join("")
+            : `<div class="astro-item" style="color: var(--text-muted);">Chưa có ghi chú thiên văn bổ sung nào cho ngôi sao này.</div>`;
+
+        modalBody.innerHTML = `
+          <div class="meta-box" style="margin-top: 0;">
+            <strong>Kiến thức thiên văn:</strong>
+            <p style="margin-top: 4px; color: #dbeafe;">${escapeHtml(starObj.astroNote)}</p>
+          </div>
+          <div style="margin-top: 10px; font-size: 12.5px; font-weight: 600; color: var(--accent-sirius);">
+            Viết thêm kiến thức thiên văn của bạn:
+          </div>
+          <div class="row" style="margin-top: 6px;">
+            <input id="astroInput" type="text" placeholder="Ví dụ: Sao dãy chính tổng hợp hạt nhân hydro thành heli..." />
+            <button id="saveAstroBtn">Lưu</button>
+          </div>
+          <div class="astro-list" id="astroNotesList">${renderNotesList()}</div>
+        `;
+
+        const astroInput = document.getElementById("astroInput");
+        const saveAstroBtn = document.getElementById("saveAstroBtn");
+        const astroNotesList = document.getElementById("astroNotesList");
+
+        const saveNote = () => {
+          const val = astroInput.value.trim();
+          if (!val) return;
+          starObj.userNotes.push(val);
+          astroInput.value = "";
+          astroNotesList.innerHTML = renderNotesList();
+        };
+
+        saveAstroBtn.addEventListener("click", saveNote);
+        astroInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") saveNote();
+        });
+      }
+    }
+
+    closeModalBtn.addEventListener("click", () => starModal.classList.remove("open"));
+    starModal.addEventListener("click", (e) => {
+      if (e.target === starModal) starModal.classList.remove("open");
+    });
+
+    const projectedStars = [];
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    canvas.addEventListener("pointerdown", (e) => {
+      state.camera.isDragging = true;
+      state.camera.dragStartX = e.clientX;
+      state.camera.dragStartY = e.clientY;
+      state.camera.movedDist = 0;
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!state.camera.isDragging) return;
+      const dx = e.clientX - state.camera.dragStartX;
+      const dy = e.clientY - state.camera.dragStartY;
+      state.camera.movedDist += Math.hypot(dx, dy);
+      state.camera.targetRotY += dx * 0.004;
+      state.camera.targetRotX = Math.max(-0.55, Math.min(0.55, state.camera.targetRotX + dy * 0.003));
+      state.camera.dragStartX = e.clientX;
+      state.camera.dragStartY = e.clientY;
+    });
+
+    window.addEventListener("pointerup", (e) => {
+      const wasClick = state.camera.isDragging && state.camera.movedDist < 6;
+      state.camera.isDragging = false;
+      if (!wasClick) return;
+
+      const rect = canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+
+      let hit = null;
+      let bestDist = 18;
+      for (const item of projectedStars) {
+        const d = Math.hypot(item.sx - px, item.sy - py);
+        if (d < bestDist) {
+          bestDist = d;
+          hit = item.star;
+        }
+      }
+      if (hit) {
+        openStarModal(hit);
+      }
+    });
+
+    canvas.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      state.camera.targetZoom = Math.max(0.65, Math.min(1.65, state.camera.targetZoom - e.deltaY * 0.0008));
+    }, { passive: false });
+
+    function project3D(x, y, z, cx, cy) {
+      const cosY = Math.cos(state.camera.rotY);
+      const sinY = Math.sin(state.camera.rotY);
+      const cosX = Math.cos(state.camera.rotX);
+      const sinX = Math.sin(state.camera.rotX);
+
+      const x1 = x * cosY - z * sinY;
+      const z1 = x * sinY + z * cosY;
+      const y2 = y * cosX - z1 * sinX;
+      const z2 = y * sinX + z1 * cosX;
+
+      const fov = 560;
+      const scale = (fov / (fov + z2 + 240)) * state.camera.zoom;
+      return {
+        sx: cx + x1 * scale,
+        sy: cy + y2 * scale,
+        scale
+      };
+    }
+
+    function drawMilkyWayBackdrop(w, h, cx, cy) {
+      const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(w, h) * 0.65);
+      grad.addColorStop(0, "rgba(30, 58, 138, 0.24)");
+      grad.addColorStop(0.55, "rgba(15, 23, 42, 0.14)");
+      grad.addColorStop(1, "rgba(4, 7, 17, 0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-0.32 + state.camera.rotY * 0.25);
+      const bandGrad = ctx.createLinearGradient(-w * 0.6, -90, w * 0.6, 90);
+      bandGrad.addColorStop(0, "rgba(56, 189, 248, 0)");
+      bandGrad.addColorStop(0.5, "rgba(125, 211, 252, 0.08)");
+      bandGrad.addColorStop(1, "rgba(168, 85, 247, 0)");
+      ctx.fillStyle = bandGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, w * 0.58, 72, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSiriusCometTrailAndMilestones(siriusPt, cx, cy, t) {
+      const tailEnd = project3D(-255, 88, -20, cx, cy);
+      const ctrl1 = project3D(-65, 10, 15, cx, cy);
+      const ctrl2 = project3D(-165, 78, -5, cx, cy);
+
+      if (state.showCurves) {
+        const trailGrad = ctx.createLinearGradient(siriusPt.sx, siriusPt.sy, tailEnd.sx, tailEnd.sy);
+        trailGrad.addColorStop(0, "rgba(125, 211, 252, 0.55)");
+        trailGrad.addColorStop(0.45, "rgba(251, 191, 36, 0.28)");
+        trailGrad.addColorStop(1, "rgba(251, 191, 36, 0)");
+
+        ctx.save();
+        ctx.strokeStyle = trailGrad;
+        ctx.lineWidth = 10 * siriusPt.scale;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(siriusPt.sx, siriusPt.sy);
+        ctx.bezierCurveTo(ctrl1.sx, ctrl1.sy, ctrl2.sx, ctrl2.sy, tailEnd.sx, tailEnd.sy);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      for (let i = 0; i < AWARDS.length; i++) {
+        const u = (i + 1) / (AWARDS.length + 1);
+        const inv = 1 - u;
+        const px =
+          inv * inv * inv * siriusPt.sx +
+          3 * inv * inv * u * ctrl1.sx +
+          3 * inv * u * u * ctrl2.sx +
+          u * u * u * tailEnd.sx;
+        const py =
+          inv * inv * inv * siriusPt.sy +
+          3 * inv * inv * u * ctrl1.sy +
+          3 * inv * u * u * ctrl2.sy +
+          u * u * u * tailEnd.sy;
+
+        const twinkle = 0.65 + 0.35 * Math.sin(t * 3.2 + i * 0.45);
+        const dotR = Math.max(1.1, (3.2 - u * 1.6) * siriusPt.scale);
+
+        ctx.beginPath();
+        ctx.arc(px, py, dotR, 0, Math.PI * 2);
+        ctx.fillStyle = i < 15
+          ? `rgba(251, 191, 36, ${0.9 * twinkle})`
+          : `rgba(186, 230, 253, ${0.72 * twinkle})`;
+        ctx.fill();
+      }
+
+      const milestonePts = MILESTONES.map((m, idx) => {
+        const mx = -210 + idx * 115;
+        const my = -105 + Math.sin(idx * 1.3) * 28;
+        return { ...m, pt: project3D(mx, my, 10, cx, cy) };
+      });
+
+      if (state.showCurves) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(125, 211, 252, 0.36)";
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([5, 5]);
+        for (let i = 0; i < milestonePts.length - 1; i++) {
+          const a = milestonePts[i].pt;
+          const b = milestonePts[i + 1].pt;
+          const midX = (a.sx + b.sx) * 0.5;
+          const midY = (a.sy + b.sy) * 0.5 - 24;
+          ctx.beginPath();
+          ctx.moveTo(a.sx, a.sy);
+          ctx.quadraticCurveTo(midX, midY, b.sx, b.sy);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      milestonePts.forEach((m) => {
+        ctx.beginPath();
+        ctx.arc(m.pt.sx, m.pt.sy, 4.2 * m.pt.scale, 0, Math.PI * 2);
+        ctx.fillStyle = "#38bdf8";
+        ctx.fill();
+
+        ctx.font = "11px sans-serif";
+        ctx.fillStyle = "rgba(226, 232, 240, 0.85)";
+        ctx.fillText(`${m.year} • ${m.title}`, m.pt.sx + 7, m.pt.sy - 6);
+      });
+    }
+
+    function drawEarthAsiaPacific(earthPt, blend) {
+      if (blend <= 0.01) return;
+      const radius = 44 * earthPt.scale * Math.min(1, blend * 1.15);
+      const { sx, sy } = earthPt;
+
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, blend);
+
+      const glow = ctx.createRadialGradient(sx, sy, radius * 0.75, sx, sy, radius * 1.45);
+      glow.addColorStop(0, "rgba(56, 189, 248, 0.35)");
+      glow.addColorStop(1, "rgba(56, 189, 248, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(sx, sy, radius * 1.45, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(sx, sy, radius, 0, Math.PI * 2);
+      ctx.clip();
+
+      const oceanGrad = ctx.createLinearGradient(sx - radius, sy - radius, sx + radius, sy + radius);
+      oceanGrad.addColorStop(0, "#0284c7");
+      oceanGrad.addColorStop(0.55, "#0369a1");
+      oceanGrad.addColorStop(1, "#0c4a6e");
+      ctx.fillStyle = oceanGrad;
+      ctx.fillRect(sx - radius, sy - radius, radius * 2, radius * 2);
+
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(-0.26);
+      const spinOffset = Math.sin(state.earthRotation) * radius * 0.22;
+
+      ctx.fillStyle = "#34d399";
+      ctx.beginPath();
+      ctx.moveTo(-radius * 0.75 + spinOffset, -radius * 0.45);
+      ctx.quadraticCurveTo(-radius * 0.1 + spinOffset, -radius * 0.65, radius * 0.32 + spinOffset, -radius * 0.25);
+      ctx.quadraticCurveTo(radius * 0.15 + spinOffset, radius * 0.05, -radius * 0.12 + spinOffset, radius * 0.14);
+      ctx.quadraticCurveTo(-radius * 0.48 + spinOffset, radius * 0.1, -radius * 0.75 + spinOffset, -radius * 0.45);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(-radius * 0.22 + spinOffset, radius * 0.12);
+      ctx.quadraticCurveTo(-radius * 0.08 + spinOffset, radius * 0.28, -radius * 0.16 + spinOffset, radius * 0.56);
+      ctx.lineTo(-radius * 0.28 + spinOffset, radius * 0.48);
+      ctx.quadraticCurveTo(-radius * 0.24 + spinOffset, radius * 0.28, -radius * 0.32 + spinOffset, radius * 0.15);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#6ee7b7";
+      ctx.beginPath();
+      ctx.ellipse(radius * 0.18 + spinOffset, radius * 0.28, radius * 0.06, radius * 0.14, 0.25, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(224, 242, 254, 0.24)";
+      ctx.lineWidth = 1;
+      for (let k = -1; k <= 1; k++) {
+        ctx.beginPath();
+        ctx.ellipse(spinOffset * 0.6, 0, Math.max(4, radius * (0.35 + Math.abs(k) * 0.22)), radius, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      const shadowGrad = ctx.createRadialGradient(sx - radius * 0.3, sy - radius * 0.3, radius * 0.2, sx, sy, radius);
+      shadowGrad.addColorStop(0, "rgba(255,255,255,0.14)");
+      shadowGrad.addColorStop(1, "rgba(2,6,23,0.52)");
+      ctx.fillStyle = shadowGrad;
+      ctx.fillRect(sx - radius, sy - radius, radius * 2, radius * 2);
+
+      ctx.restore();
+
+      state.match.pulseWave = (state.match.pulseWave + 0.012) % 1;
+      for (let wIdx = 0; wIdx < 2; wIdx++) {
+        const phase = (state.match.pulseWave + wIdx * 0.5) % 1;
+        const waveR = radius + phase * 115 * earthPt.scale;
+        ctx.beginPath();
+        ctx.arc(sx, sy, waveR, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - phase) * 0.65 * blend})`;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      ctx.save();
+      ctx.globalAlpha = blend;
+      ctx.font = "bold 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#fef08a";
+      ctx.fillText(`📡 ${state.match.score}`, sx, sy - radius - 14);
+      ctx.font = "11px sans-serif";
+      ctx.fillStyle = "#bae6fd";
+      ctx.fillText(`Châu Á — Thái Bình Dương • ${state.match.label}`, sx, sy + radius + 16);
+      ctx.restore();
+    }
+
+    let lastTs = performance.now();
+    renderUserStarCard();
+    updateDistanceReadout();
+
+    function frame(now) {
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      state.time += dt;
+
+      state.camera.rotX += (state.camera.targetRotX - state.camera.rotX) * 0.1;
+      state.camera.rotY += (state.camera.targetRotY - state.camera.rotY) * 0.1;
+      state.camera.zoom += (state.camera.targetZoom - state.camera.zoom) * 0.12;
+
+      const targetBlend = state.mode === "syzygy" ? 1 : 0;
+      state.syzygyBlend += (targetBlend - state.syzygyBlend) * Math.min(1, dt * 3.5);
+      state.earthRotation += dt * 0.85;
+      updateDistanceReadout();
+
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      const cx = w * 0.5;
+      const cy = h * 0.52;
+
+      ctx.clearRect(0, 0, w, h);
+      drawMilkyWayBackdrop(w, h, cx, cy);
+
+      projectedStars.length = 0;
+
+      const siriusPos = project3D(0, 0, 0, cx, cy);
+      drawSiriusCometTrailAndMilestones(siriusPos, cx, cy, state.time);
+
+      const siriusGlow = ctx.createRadialGradient(
+        siriusPos.sx, siriusPos.sy, 2,
+        siriusPos.sx, siriusPos.sy, 32 * siriusPos.scale
+      );
+      siriusGlow.addColorStop(0, "rgba(255, 255, 255, 1)");
+      siriusGlow.addColorStop(0.35, "rgba(125, 211, 252, 0.75)");
+      siriusGlow.addColorStop(1, "rgba(125, 211, 252, 0)");
+      ctx.fillStyle = siriusGlow;
+      ctx.beginPath();
+      ctx.arc(siriusPos.sx, siriusPos.sy, 32 * siriusPos.scale, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(siriusPos.sx, siriusPos.sy, 6.5 * siriusPos.scale, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+
+      ctx.font = "bold 12px sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#e0f2fe";
+      ctx.fillText("★ Thiên Lang (Sirius)", siriusPos.sx + 11, siriusPos.sy + 4);
+
+      galaxyStars.forEach((st, idx) => {
+        const orbitAngle = state.time * 0.08 + idx * 0.17;
+        const normalX = st.x * Math.cos(orbitAngle * 0.25) - st.y * Math.sin(orbitAngle * 0.25);
+        const normalY = st.x * Math.sin(orbitAngle * 0.25) + st.y * Math.cos(orbitAngle * 0.25);
+
+        const clusterRadius = 82 + (idx % 9) * 14;
+        const clusterAngle = orbitAngle * 2.2 + idx * 0.7;
+        const syzygyX = Math.cos(clusterAngle) * clusterRadius;
+        const syzygyY = Math.sin(clusterAngle) * clusterRadius * 0.75;
+
+        const blendX = normalX + (syzygyX - normalX) * state.syzygyBlend;
+        const blendY = normalY + (syzygyY - normalY) * state.syzygyBlend;
+        const pt = project3D(blendX, blendY, st.z, cx, cy);
+
+        projectedStars.push({ sx: pt.sx, sy: pt.sy, star: st });
+
+        ctx.beginPath();
+        ctx.arc(pt.sx, pt.sy, Math.max(1.2, st.size * pt.scale), 0, Math.PI * 2);
+        ctx.fillStyle = st.color;
+        ctx.fill();
+
+        if (st.owner) {
+          ctx.font = "10.5px sans-serif";
+          ctx.fillStyle = "rgba(254, 240, 138, 0.85)";
+          ctx.fillText(st.owner, pt.sx + 6, pt.sy - 4);
+        }
+      });
+
+      const syzygyUserX = Math.cos(state.time * 0.9) * 86;
+      const syzygyUserY = Math.sin(state.time * 0.9) * 62;
+      const targetUserX = state.userStar.normalX + (syzygyUserX - state.userStar.normalX) * state.syzygyBlend;
+      const targetUserY = state.userStar.normalY + (syzygyUserY - state.userStar.normalY) * state.syzygyBlend;
+
+      state.userStar.currentX += (targetUserX - state.userStar.currentX) * 0.1;
+      state.userStar.currentY += (targetUserY - state.userStar.currentY) * 0.1;
+
+      const userPt = project3D(state.userStar.currentX, state.userStar.currentY, 12, cx, cy);
+
+      if (state.showCurves) {
+        ctx.save();
+        ctx.strokeStyle = state.syzygyBlend > 0.3 ? "rgba(251, 191, 36, 0.45)" : "rgba(125, 211, 252, 0.25)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(siriusPos.sx, siriusPos.sy);
+        ctx.quadraticCurveTo(
+          (siriusPos.sx + userPt.sx) * 0.5,
+          (siriusPos.sy + userPt.sy) * 0.5 - 22,
+          userPt.sx,
+          userPt.sy
+        );
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.beginPath();
+      ctx.arc(userPt.sx, userPt.sy, 6 * userPt.scale, 0, Math.PI * 2);
+      ctx.fillStyle = state.userStar.starInfo.color || "#fbbf24";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#ffffff";
+      ctx.stroke();
+
+      ctx.font = "bold 11.5px sans-serif";
+      ctx.fillStyle = "#fef3c7";
+      ctx.fillText(`★ ${state.userStar.label} (${state.userStar.starInfo.name.split(" ")[0]})`, userPt.sx + 9, userPt.sy + 4);
+
+      drawEarthAsiaPacific(siriusPos, state.syzygyBlend);
+
+      requestAnimationFrame(frame);
+    }
+
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>
