@@ -2,6 +2,8 @@ name: Deploy Pages & Archive Version
 
 on:
   push:
+    branches:
+      - "main"
     tags:
       - "v*"
 
@@ -15,7 +17,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build-and-deploy:
+  deploy-pages:
+    if: github.ref_type == 'branch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -37,6 +40,18 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  release-version:
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Prepare versioned file
+        run: |
+          mkdir -p dist
+          cp index.html dist/index.html
 
       - name: Create GitHub Release with versioned index.html
         uses: softprops/action-gh-release@v2
