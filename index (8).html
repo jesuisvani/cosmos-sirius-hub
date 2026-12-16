@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FZD · Sirius Tournaments &amp; Asia Earth Galaxy — 2026</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-cosmos: #030612;
+      --glass: rgba(8, 14, 34, 0.86);
+      --border: rgba(124, 198, 254, 0.25);
+      --gold: #ffd166;
+      --sirius: #7cc6fe;
+      --earth: #38bdf8;
+      --win: #34d399;
+      --signal: #f472b6;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg-cosmos);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      user-select: none;
+    }
+
+    .cosmos-root {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background:
+        radial-gradient(ellipse at 50% 50%, rgba(124, 198, 254, 0.2) 0%, rgba(30, 58, 138, 0.34) 44%, rgba(3, 6, 18, 0.99) 90%),
+        radial-gradient(2px 2px at 14% 20%, #fff 75%, transparent),
+        radial-gradient(1.5px 1.5px at 31% 74%, #cbd5e1 75%, transparent),
+        radial-gradient(2px 2px at 72% 24%, #fff 75%, transparent),
+        radial-gradient(1.5px 1.5px at 85% 66%, #e2e8f0 75%, transparent),
+        radial-gradient(1.5px 1.5px at 48% 88%, #94a3b8 75%, transparent);
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), filter 0.8s ease;
+    }
+
+    .cosmos-root.dropping {
+      transform: scale(1.42);
+      filter: blur(1.5px);
+    }
+
+    .cosmos-root.expanded-universe .side-windows {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(24px);
+    }
+
+    .milky-way-sheet {
+      position: absolute;
+      left: -20%;
+      top: 14%;
+      width: 140%;
+      height: 72%;
+      transform: rotate(-16deg);
+      background:
+        radial-gradient(ellipse at 35% 50%, rgba(124, 198, 254, 0.22) 0%, transparent 58%),
+        radial-gradient(ellipse at 55% 48%, rgba(168, 85, 247, 0.16) 0%, transparent 62%),
+        radial-gradient(ellipse at 70% 52%, rgba(244, 114, 182, 0.12) 0%, transparent 65%);
+      filter: blur(18px);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .universe-zone {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .galaxy-camera {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-origin: 50% 50%;
+      transition: transform 0.25s ease-out;
+      z-index: 2;
+    }
+
+    #spaceCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      z-index: 2;
+    }
+
+    #spaceCanvas:active {
+      cursor: grabbing;
+    }
+
+    .hub-anchor {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      z-index: 9;
+      pointer-events: none;
+    }
+
+    .hub-orb {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 6px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 18%, var(--sirius) 58%, transparent 80%);
+      box-shadow: 0 0 30px var(--sirius), 0 0 75px rgba(124, 198, 254, 0.65);
+      position: relative;
+      overflow: visible;
+      transition: all 0.5s ease;
+    }
+
+    .earth-asia-globe {
+      display: none;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #7dd3fc 8%, #0284c7 52%, #0c4a6e 92%);
+      box-shadow: 0 0 36px rgba(56, 189, 248, 0.95), 0 0 85px rgba(52, 211, 153, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cosmos-root.match-arrival .hub-orb {
+      width: 68px;
+      height: 68px;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .cosmos-root.match-arrival .earth-asia-globe {
+      display: block;
+    }
+
+    .pulse-wave {
+      display: none;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 2px solid rgba(244, 114, 182, 0.85);
+      transform: translate(-50%, -50%);
+      animation: waveOut 2.5s infinite ease-out;
+      pointer-events: none;
+    }
+
+    .pulse-wave.w2 {
+      animation-delay: 1.25s;
+      border-color: rgba(56, 189, 248, 0.75);
+    }
+
+    .cosmos-root.match-arrival .pulse-wave {
+      display: block;
+    }
+
+    @keyframes waveOut {
+      0% { transform: translate(-50%, -50%) scale(1); opacity: 0.95; }
+      100% { transform: translate(-50%, -50%) scale(4.3); opacity: 0; }
+    }
+
+    .hub-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--sirius);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+      white-space: nowrap;
+    }
+
+    .hub-match-tag {
+      display: none;
+      margin-top: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(10, 16, 38, 0.92);
+      border: 1px solid rgba(244, 114, 182, 0.8);
+      color: #fbcfe8;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 0 22px rgba(244, 114, 182, 0.35);
+    }
+
+    .cosmos-root.match-arrival .hub-match-tag {
+      display: inline-block;
+    }
+
+    .entry-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(3, 6, 18, 0.45);
+      backdrop-filter: blur(3px);
+      transition: opacity 0.65s ease, visibility 0.65s ease;
+    }
+
+    .entry-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .entry-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    .entry-card h1 {
+      font-size: 1.15rem;
+      color: var(--gold);
+    }
+
+    .entry-card p {
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .top-right-lang {
+      position: fixed;
+      top: 14px;
+      right: 16px;
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(8, 14, 34, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+    }
+
+    .top-right-lang select {
+      background: transparent;
+      border: none;
+      padding: 3px 4px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--gold);
+    }
+
+    .hover-hud {
+      position: fixed;
+      z-index: 25;
+    }
+
+    .top-left-hud {
+      top: 14px;
+      left: 16px;
+    }
+
+    .hud-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(8, 14, 34, 0.72);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.78rem;
+      backdrop-filter: blur(8px);
+      cursor: pointer;
+    }
+
+    .top-left-hud .hud-panel {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      max-width: 520px;
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+      transition: opacity 0.24s ease, transform 0.24s ease;
+    }
+
+    .top-left-hud:hover .hud-panel,
+    .top-left-hud:focus-within .hud-panel {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .zoom-readout {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.75rem;
+      color: var(--sirius);
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: rgba(4, 8, 22, 0.85);
+      border: 1px solid rgba(124, 198, 254, 0.25);
+    }
+
+    .planet-hover-hud {
+      bottom: 14px;
+      left: 16px;
+      width: 380px;
+      max-width: calc(100vw - 32px);
+    }
+
+    .planet-hover-hud .hud-panel {
+      margin-bottom: 8px;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .planet-hover-hud:hover .hud-panel,
+    .planet-hover-hud:focus-within .hud-panel,
+    .planet-hover-hud.revealed .hud-panel {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .side-windows {
+      position: fixed;
+      top: 56px;
+      right: 16px;
+      width: 350px;
+      max-width: calc(100vw - 32px);
+      z-index: 25;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .side-windows .hud-panel {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: calc(100vh - 110px);
+      overflow-y: auto;
+      opacity: 0;
+      transform: translateX(10px);
+      pointer-events: none;
+      transition: opacity 0.26s ease, transform 0.26s ease;
+    }
+
+    .side-windows:hover .hud-panel,
+    .side-windows:focus-within .hud-panel {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+
+    .compact-card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 15px;
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    .card-hd {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .card-txt {
+      font-size: 0.77rem;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
+    .row-flex {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    input, select, button {
+      background: rgba(4, 8, 22, 0.9);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.78rem;
+    }
+
+    input { flex: 1; min-width: 130px; }
+    select, button { cursor: pointer; }
+    button:hover, input:focus, select:focus {
+      outline: none;
+      border-color: var(--sirius);
+    }
+
+    button.primary {
+      background: rgba(124, 198, 254, 0.18);
+      border-color: var(--sirius);
+      font-weight: 600;
+    }
+
+    button.active-mode {
+      background: rgba(244, 114, 182, 0.24);
+      border-color: var(--signal);
+      color: #fbcfe8;
+      font-weight: 700;
+    }
+
+    .pill-metric {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+      color: var(--win);
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      padding: 5px 8px;
+      border-radius: 8px;
+    }
+
+    .match-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: rgba(4, 8, 20, 0.72);
+      font-size: 0.75rem;
+    }
+
+    .score-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--gold);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .ext-link {
+      font-size: 0.7rem;
+      color: var(--sirius);
+      text-decoration: underline;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      background: rgba(2, 6, 16, 0.62);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: min(460px, 100%);
+      background: rgba(10, 17, 36, 0.96);
+      border: 1px solid rgba(148, 197, 255, 0.28);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--sirius);
+      margin-bottom: 4px;
+    }
+
+    .chat-log {
+      max-height: 150px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 10px 0;
+      padding: 8px;
+      border-radius: 10px;
+      background: rgba(5, 10, 22, 0.7);
+      border: 1px solid rgba(148, 197, 255, 0.12);
+      font-size: 12.5px;
+    }
+
+    .chat-msg {
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .game-box {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      font-size: 12.5px;
+    }
+
+    .astro-list {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 140px;
+      overflow-y: auto;
+      font-size: 12px;
+    }
+
+    .astro-item {
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: rgba(148, 197, 255, 0.09);
+      border: 1px solid rgba(148, 197, 255, 0.14);
+    }
+
+    .meta-box {
+      background: rgba(13, 22, 46, 0.65);
+      border: 1px solid rgba(148, 197, 255, 0.14);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-right-lang">
+    <span>🌐</span>
+    <select id="lang-select" aria-label="Language selector">
+      <option value="vi">Tiếng Việt</option>
+      <option value="de">Deutsch</option>
+      <option value="en">English</option>
+    </select>
+  </div>
+
+  <div class="cosmos-root" id="cosmos-root">
+    <div class="universe-zone" id="universe-zone">
+      <div class="milky-way-sheet"></div>
+
+      <div class="galaxy-camera" id="galaxy-camera">
+        <canvas id="spaceCanvas"></canvas>
+
+        <div class="hub-anchor" id="hub-anchor">
+          <div class="hub-orb">
+            <div class="pulse-wave"></div>
+            <div class="pulse-wave w2"></div>
+            <div class="earth-asia-globe" id="earth-asia-globe">
+              <svg viewBox="0 0 100 100" width="68" height="68" aria-hidden="true">
+                <ellipse cx="50" cy="50" rx="46" ry="46" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="0.9" />
+                <ellipse cx="52" cy="50" rx="26" ry="46" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="0.7" />
+                <path
+                  d="M 28 24 C 38 18, 56 17, 72 22 C 80 26, 85 33, 82 40 C 77 45, 72 44, 68 49 C 64 55, 62 63, 57 65 C 53 62, 52 54, 48 51 C 43 52, 41 59, 36 56 C 32 50, 27 44, 24 37 C 22 32, 24 27, 28 24 Z"
+                  fill="#34d399"
+                  stroke="#a7f3d0"
+                  stroke-width="1"
+                  opacity="0.92"
+                />
+                <path d="M 58 54 L 64 62 L 60 68 L 55 61 Z" fill="#10b981" opacity="0.95" />
+                <path d="M 79 34 L 84 39 L 81 45 L 77 41 Z" fill="#6ee7b7" />
+                <path d="M 71 50 L 74 56 L 70 58 Z" fill="#6ee7b7" />
+              </svg>
+            </div>
+          </div>
+          <div class="hub-title" id="hub-title">★ Sao Thiên Lang (Sirius)</div>
+          <div class="hub-match-tag" id="hub-match-tag">
+            🌏 Trái Đất (Châu Á) · 2026-12-20 · 19:00 CET · 1. FC Saarbrücken-TT vs Borussia Düsseldorf · Tỉ số: 3 – 1
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="entry-overlay" id="entry-overlay">
+      <div class="entry-card">
+        <h1 id="entry-title">✦ Dải Ngân Hà · Chọn hoặc Gán Vì Sao</h1>
+        <p id="entry-desc">
+          Nhập tên hoặc tên vì sao (nhận diện sao thật như Vega, Altair, Betelgeuse, Arcturus...), hoặc tự gán ngẫu nhiên một vì sao và rơi xuống hành tinh của bạn.
+        </p>
+        <div class="row-flex">
+          <input id="entry-name-input" type="text" placeholder="Nhập tên hoặc tên vì sao..." />
+          <button id="entry-enter-btn" class="primary" type="button">Rơi xuống hành tinh sao</button>
+          <button id="entry-random-btn" type="button">🎲 Ngẫu nhiên</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="hover-hud top-left-hud" tabindex="0">
+      <div class="hud-chip" id="top-chip">✦ Dải Ngân Hà · Phóng to / Thu nhỏ (Rê chuột)</div>
+      <div class="hud-panel">
+        <button id="zoom-in-btn" class="primary" type="button">＋ Phóng to ngân hà</button>
+        <button id="zoom-out-btn" type="button">－ Thu nhỏ ngân hà</button>
+        <button id="zoom-reset-btn" type="button">1:1</button>
+        <span class="zoom-readout" id="zoom-readout">100%</span>
+        <button id="arrival-mode-btn" type="button">🌏 Trái Đất · Châu Á (Trận FZD)</button>
+        <button id="drift-toggle-btn" type="button">⟳ Trôi dạt: Đang quay</button>
+        <button id="reopen-entry-btn" type="button">✦ Đổi tên / Vì sao</button>
+      </div>
+    </div>
+
+    <div class="hover-hud planet-hover-hud" id="planet-hud" tabindex="0">
+      <div class="hud-chip" id="planet-chip">🪐 Hành tinh sao &amp; Cột mốc giải đấu (Rê chuột)</div>
+      <div class="hud-panel">
+        <div class="compact-card">
+          <div class="card-hd" id="planet-card-title">Hành tinh của bạn · Cột mốc giải đấu quanh Sirius</div>
+          <div class="pill-metric" id="planet-distance-metric">
+            Hành tinh: Vega · Cách Sirius: 25 ly
+          </div>
+          <div class="card-txt" id="planet-card-info">
+            Các cột mốc giải đấu nằm trực tiếp trên vệt sáng do Sao Thiên Lang tạo ra. Rê chuột hoặc bấm vào vệt sáng/ngôi sao để khám phá.
+          </div>
+          <div class="card-txt" id="planet-funfact-text"></div>
+          <a id="planet-source-link" class="ext-link" href="https://science.nasa.gov/mission/hubble/" target="_blank" rel="noopener">
+            Nguồn quan sát thiên văn: NASA / ESA &amp; Catalog Sao
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-windows" tabindex="0">
+      <div class="hud-chip" id="side-chip">📡 Trận đấu tiếp theo FZD &amp; Tín hiệu (Rê chuột)</div>
+      <div class="hud-panel">
+        <div class="compact-card">
+          <div class="card-hd" id="fzd-next-title">🏓 Trận đấu tiếp theo của Fan Zhendong (Mùa giải 2026)</div>
+          <div class="card-txt" id="fzd-next-schedule">
+            Mốc Trái Đất (2026): 20/12/2026 · 19:00 CET · 1. FC Saarbrücken-TT vs Borussia Düsseldorf (TTBL)
+          </div>
+          <div class="row-flex">
+            <select id="signal-match-select" aria-label="Signal match"></select>
+            <button id="step-score-btn" type="button">⚡ Cập nhật tỉ số</button>
+          </div>
+          <div id="signal-match-list"></div>
+        </div>
+
+        <div class="compact-card">
+          <div class="card-hd" id="quick-star-hd">★ Cập nhật nhanh vì sao / hành tinh</div>
+          <div class="row-flex">
+            <input id="quick-star-input" type="text" placeholder="Tên vì sao (vd: Sirius, Vega)..." />
+            <button id="quick-apply-btn" class="primary" type="button">Gán</button>
+            <button id="quick-rand-btn" type="button">🎲</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="starModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="badge" id="modalBadge">Ngôi sao</span>
+          <h2 id="modalTitle" style="margin: 0; font-size: 16px; color: var(--sirius);">Tên ngôi sao</h2>
+        </div>
+        <button id="closeModalBtn" type="button">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://bwvvwiypvbdpwrkcaksg.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_KVsQJ0dUeqascejztqQZgA_n2ZrrqxZ";
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const STAR_CATALOG = [
+      { name: "Sirius", desig: "α Canis Majoris", distLy: 8.6, mag: "-1.46", color: "#bae6fd", factVi: "Sao sáng nhất bầu trời đêm (-1.46), hệ sao đôi Sirius A và sao lùn trắng Sirius B.", factDe: "Hellster Stern am Nachthimmel (-1,46 mag), Doppelstern mit Weißem Zwerg Sirius B.", factEn: "Brightest star in the night sky (-1.46 mag), a binary system of Sirius A and white dwarf Sirius B.", url: "https://en.wikipedia.org/wiki/List_of_brightest_stars" },
+      { name: "Vega", desig: "α Lyrae", distLy: 25.0, mag: "0.03", color: "#93c5fd", factVi: "Từng là mốc chuẩn cấp sao 0; là một đỉnh nổi bật của Tam giác Mùa hè.", factDe: "Historischer Referenzstern für Magnitude 0 und Teil des Sommerdreiecks.", factEn: "Former magnitude-0 reference star and a key vertex of the Summer Triangle.", url: "https://web.pa.msu.edu/people/horvatin/Astronomy_Facts/brightest_stars.html" },
+      { name: "Altair", desig: "α Aquilae", distLy: 16.7, mag: "0.76", color: "#e0f2fe", factVi: "Quay quanh trục rất nhanh (~9–10 giờ/vòng), làm dẹt rõ rệt ở vùng cực.", factDe: "Rotiert extrem schnell (~9–10 Std.) und ist an den Polen abgeplattet.", factEn: "Rapid rotater (~9–10 hours per rotation), noticeably flattened at the poles.", url: "https://web.pa.msu.edu/people/horvatin/Astronomy_Facts/brightest_stars.html" },
+      { name: "Arcturus", desig: "α Boötis", distLy: 36.7, mag: "-0.05", color: "#fdba74", factVi: "Sao khổng lồ cam-đỏ sáng nhất bán cầu Bắc với chuyển động riêng lớn.", factDe: "Hellster Stern des Nordhimmels und roter Riese mit hoher Eigenbewegung.", factEn: "Brightest star in the northern celestial hemisphere; an orange-red giant with high proper motion.", url: "https://en.wikipedia.org/wiki/List_of_brightest_stars" },
+      { name: "Betelgeuse", desig: "α Orionis", distLy: 642.5, mag: "0.50", color: "#fca5a5", factVi: "Sao siêu khổng lồ đỏ ở vai chòm sao Orion, bán kính lớn gấp hàng trăm lần Mặt Trời.", factDe: "Roter Überriese im Orion mit enormem Radius und schwankender Helligkeit.", factEn: "Red supergiant in Orion with a radius hundreds of times that of the Sun.", url: "https://en.wikipedia.org/wiki/List_of_brightest_stars" },
+      { name: "Rigel", desig: "β Orionis", distLy: 860.0, mag: "0.13", color: "#60a5fa", factVi: "Sao siêu khổng lồ xanh lam rực rỡ trong chòm sao Orion.", factDe: "Leuchtkräftiger blauer Überriese im Sternbild Orion.", factEn: "Luminous blue supergiant in the constellation Orion.", url: "https://en.wikipedia.org/wiki/List_of_brightest_stars" },
+      { name: "Procyon", desig: "α Canis Minoris", distLy: 11.4, mag: "0.34", color: "#f0f9ff", factVi: "Nằm gần Hệ Mặt Trời (~11,4 năm ánh sáng), cùng Sirius tạo Tam giác Mùa đông.", factDe: "Etwa 11,4 Lichtjahre entfernt; bildet mit Sirius das Winterdreieck.", factEn: "Located ~11.4 light-years away; forms the Winter Triangle alongside Sirius.", url: "https://web.pa.msu.edu/people/horvatin/Astronomy_Facts/brightest_stars.html" },
+      { name: "Capella", desig: "α Aurigae", distLy: 42.9, mag: "0.08", color: "#fef08a", factVi: "Hệ bốn ngôi sao chia thành hai cặp sao đôi quay quanh nhau.", factDe: "Vierfachsternsystem aus zwei Doppelsternpaaren.", factEn: "Quadruple star system composed of two orbiting binary pairs.", url: "https://en.wikipedia.org/wiki/List_of_brightest_stars" },
+      { name: "Aldebaran", desig: "α Tauri", distLy: 65.3, mag: "0.86", color: "#fed7aa", factVi: "Sao khổng lồ cam trong chòm sao Kim Ngưu, nằm trước cụm sao Hyades theo đường nhìn.", factDe: "Oranger Riesenstern im Stier in Blickrichtung vor den Hyaden.", factEn: "Orange giant in Taurus lying along the line of sight in front of the Hyades cluster.", url: "https://en.wikipedia.org/wiki/List_of_brightest_stars" },
+      { name: "Deneb", desig: "α Cygni", distLy: 2615.0, mag: "1.25", color: "#e0e7ff", factVi: "Siêu khổng lồ trắng ở khoảng cách rất xa nhưng sáng nổi bật nhờ độ sáng thực cực lớn.", factDe: "Extrem weit entfernter Überriese mit gewaltiger absoluter Leuchtkraft.", factEn: "Distant white supergiant that shines brightly due to its immense intrinsic luminosity.", url: "https://en.wikipedia.org/wiki/List_of_brightest_stars" },
+      { name: "Spica", desig: "α Virginis", distLy: 250.0, mag: "0.97", color: "#bfdbfe", factVi: "Hệ sao đôi gần nhau quay quanh nhau chỉ trong khoảng 4 ngày.", factDe: "Doppelstern mit einer Umlaufzeit von rund vier Tagen.", factEn: "Close binary star system orbiting every ~4 days.", url: "https://en.wikipedia.org/wiki/List_of_brightest_stars" },
+      { name: "Antares", desig: "α Scorpii", distLy: 550.0, mag: "1.09", color: "#f87171", factVi: "Sao siêu khổng lồ đỏ rực ở trung tâm chòm sao Thiên Yết.", factDe: "Roter Überriese im Herzen des Skorpions.", factEn: "Red supergiant at the heart of Scorpius.", url: "https://en.wikipedia.org/wiki/List_of_brightest_stars" },
+      { name: "Fomalhaut", desig: "α Piscis Austrini", distLy: 25.1, mag: "1.16", color: "#a5f3fc", factVi: "Nổi tiếng với vành bụi mảnh bao quanh và từng được chụp ảnh vành bụi trực tiếp.", factDe: "Bekannt für seinen markanten Staubring und direkte Aufnahmen.", factEn: "Notable for its prominent debris ring and early direct imaging.", url: "https://en.wikipedia.org/wiki/List_of_brightest_stars" },
+      { name: "Pollux", desig: "β Geminorum", distLy: 33.8, mag: "1.14", color: "#fde68a", factVi: "Sao khổng lồ gần Trái Đất trong chòm Song Tử, có ngoại hành tinh được xác nhận.", factDe: "Riesenstern in den Zwillingen mit bestätigtem Exoplaneten.", factEn: "Giant star in Gemini with a confirmed exoplanet.", url: "https://en.wikipedia.org/wiki/List_of_brightest_stars" }
+    ];
+
+    const NAMED_GALAXY_STAR_NAMES = [
+      "Canopus", "Achernar", "Hadar", "Acrux", "Mimosa", "Regulus", "Adhara",
+      "Shaula", "Bellatrix", "Elnath", "Miaplacidus", "Alnilam", "Alnair",
+      "Alioth", "Mirfak", "Dubhe", "Wezen", "Kaus Australis", "Avior", "Alkaid",
+      "Menkalinan", "Atria", "Alhena", "Peacock", "Mirzam", "Alphard", "Hamal",
+      "Diphda", "Nunki", "Saiph", "Kochab", "Rasalhague", "Algol", "Denebola",
+      "Tianguan", "Zubenelgenubi", "Acrab", "Enif", "Scheat", "Markab", "Alpheratz"
+    ];
+
+    // Các dấu mốc giải đấu đặt trực tiếp dọc theo vệt sáng sao chổi của Sao Thiên Lang (t từ 0.14 đến 0.86)
+    const SIRIUS_TRAIL_MILESTONES = [
+      {
+        t: 0.15,
+        shortTag: "2016 · Rio Olympic",
+        trailTitle: "Dấu mốc 2016 · Thế vận hội Rio (Vệt sáng Thiên Lang)",
+        noteVi: "Nằm trực tiếp trên vệt sáng do Sao Thiên Lang tạo ra: khởi đầu dấu ấn Olympic tại Rio.",
+        noteDe: "Direkt auf der Lichtspur von Sirius: Olympischer Meilenstein in Rio 2016.",
+        noteEn: "Placed directly along Sirius's light trail: 2016 Rio Olympic milestone."
+      },
+      {
+        t: 0.30,
+        shortTag: "2018 · Men's World Cup",
+        trailTitle: "Dấu mốc 2018 · Men's World Cup (Vệt sáng Thiên Lang)",
+        noteVi: "Nằm trực tiếp trên vệt sáng Thiên Lang: danh hiệu Men's World Cup 2018.",
+        noteDe: "Direkt auf der Sirius-Lichtspur: Men's World Cup 2018.",
+        noteEn: "Placed directly along Sirius's light trail: 2018 Men's World Cup."
+      },
+      {
+        t: 0.46,
+        shortTag: "2021 · Tokyo & WTTC",
+        trailTitle: "Dấu mốc 2021 · Tokyo & WTTC (Vệt sáng Thiên Lang)",
+        noteVi: "Nằm trực tiếp trên vệt sáng Thiên Lang: Thế vận hội Tokyo & Vô địch Thế giới 2021.",
+        noteDe: "Direkt auf der Sirius-Lichtspur: Tokio & WTTC 2021.",
+        noteEn: "Placed directly along Sirius's light trail: 2021 Tokyo & WTTC."
+      },
+      {
+        t: 0.63,
+        shortTag: "2023 · Durban WTTC",
+        trailTitle: "Dấu mốc 2023 · Durban WTTC (Vệt sáng Thiên Lang)",
+        noteVi: "Nằm trực tiếp trên vệt sáng Thiên Lang: vô địch đơn nam WTTC Durban 2023.",
+        noteDe: "Direkt auf der Sirius-Lichtspur: WTTC Durban 2023.",
+        noteEn: "Placed directly along Sirius's light trail: 2023 Durban WTTC."
+      },
+      {
+        t: 0.80,
+        shortTag: "2024 · Paris Olympic",
+        trailTitle: "Dấu mốc 2024 · Paris Olympic (Vệt sáng Thiên Lang)",
+        noteVi: "Nằm trực tiếp trên vệt sáng Thiên Lang: hoàn tất Grand Slam tại Thế vận hội Paris 2024.",
+        noteDe: "Direkt auf der Sirius-Lichtspur: Grand Slam bei Olympia Paris 2024.",
+        noteEn: "Placed directly along Sirius's light trail: 2024 Paris Olympic Grand Slam."
+      }
+    ];
+
+    const FZD_SEASON_MATCHES = [
+      { datetime: "2026-12-20 · 19:00 CET", match: "1. FC Saarbrücken-TT vs Borussia Düsseldorf", score: "3 – 1", league: "TTBL" },
+      { datetime: "2026-12-27 · 15:00 CET", match: "TTC Schwalbe Bergneustadt vs 1. FC Saarbrücken-TT", score: "2 – 2 (Set 5)", league: "TTBL" },
+      { datetime: "2027-01-10 · 18:30 CET", match: "1. FC Saarbrücken TT vs Champions League Quarterfinal", score: "3 – 0", league: "Champions League" }
+    ];
+
+    const LOCALE = {
+      vi: {
+        entryTitle: "✦ Dải Ngân Hà · Chọn hoặc Gán Vì Sao",
+        entryDesc: "Nhập tên hoặc tên vì sao (nhận diện sao thật như Vega, Altair, Betelgeuse...), hoặc tự gán vì sao ngẫu nhiên rồi rơi xuống hành tinh sao.",
+        entryInputPh: "Nhập tên hoặc tên vì sao...",
+        entryEnter: "Rơi xuống hành tinh sao",
+        entryRand: "🎲 Ngẫu nhiên",
+        topChip: "✦ Dải Ngân Hà · Phóng to / Thu nhỏ (Rê chuột)",
+        zoomIn: "＋ Phóng to ngân hà",
+        zoomOut: "－ Thu nhỏ ngân hà",
+        arrivalOff: "🌏 Trái Đất · Châu Á (Trận FZD)",
+        arrivalOn: "🌏 Trái Đất · Châu Á (Đang tới: BẬT)",
+        driftOn: "⟳ Trôi dạt: Đang quay",
+        driftOff: "❚❚ Trôi dạt: Tạm dừng",
+        reopenEntry: "✦ Đổi tên / Vì sao",
+        planetChip: "🪐 Hành tinh sao & Cột mốc giải đấu (Rê chuột)",
+        sideChip: "📡 Trận đấu tiếp theo FZD & Tín hiệu (Rê chuột)",
+        fzdTitle: "🏓 Trận đấu tiếp theo của Fan Zhendong (Mùa giải 2026)",
+        stepScore: "⚡ Cập nhật tỉ số",
+        quickStarHd: "★ Cập nhật nhanh vì sao / hành tinh",
+        quickPh: "Tên vì sao (vd: Sirius, Vega)...",
+        quickApply: "Gán",
+        hubSirius: "★ Sao Thiên Lang (Sirius)",
+        hubEarth: "🌏 TRÁI ĐẤT (CHÂU Á · PHÍA ĐÔNG) · MỐC TRẬN FZD"
+      },
+      de: {
+        entryTitle: "✦ Milchstraße · Stern wählen oder zuweisen",
+        entryDesc: "Name oder Sternnamen eingeben (z. B. Vega, Altair, Betelgeuse...) oder zufälligen Stern zuweisen und auf den Sternenplaneten fallen.",
+        entryInputPh: "Name oder Sternname...",
+        entryEnter: "Auf Sternenplaneten landen",
+        entryRand: "🎲 Zufall",
+        topChip: "✦ Milchstraße · Zoom Rein/Raus (Hover)",
+        zoomIn: "＋ Galaxie vergrößern",
+        zoomOut: "－ Galaxie verkleinern",
+        arrivalOff: "🌏 Erde · Asien (FZD-Match)",
+        arrivalOn: "🌏 Erde · Asien (Ankunft: AN)",
+        driftOn: "⟳ Drift: Aktiv",
+        driftOff: "❚❚ Drift: Pause",
+        reopenEntry: "✦ Name / Stern ändern",
+        planetChip: "🪐 Sternenplanet & Turnier-Meilensteine (Hover)",
+        sideChip: "📡 Nächstes FZD-Match & Signal (Hover)",
+        fzdTitle: "🏓 Nächstes Match von Fan Zhendong (Saison 2026)",
+        stepScore: "⚡ Ergebnis ändern",
+        quickStarHd: "★ Stern / Planet schnell ändern",
+        quickPh: "Sternname (z. B. Sirius, Vega)...",
+        quickApply: "Setzen",
+        hubSirius: "★ Sirius",
+        hubEarth: "🌏 ERDE (ASIEN · OSTEN) · NÄCHSTES FZD-MATCH"
+      },
+      en: {
+        entryTitle: "✦ Milky Way · Pick or Assign a Star",
+        entryDesc: "Enter a name or star name (recognizes real stars like Vega, Altair, Betelgeuse...), or auto-assign a random star and drop onto your star planet.",
+        entryInputPh: "Enter name or star name...",
+        entryEnter: "Drop onto star planet",
+        entryRand: "🎲 Random",
+        topChip: "✦ Milky Way · Zoom In/Out (Hover)",
+        zoomIn: "＋ Zoom in galaxy",
+        zoomOut: "－ Zoom out galaxy",
+        arrivalOff: "🌏 Earth · Asia (FZD Match)",
+        arrivalOn: "🌏 Earth · Asia (Arriving: ON)",
+        driftOn: "⟳ Drift: Spinning",
+        driftOff: "❚❚ Drift: Paused",
+        reopenEntry: "✦ Change Name / Star",
+        planetChip: "🪐 Star Planet & Tournament Milestones (Hover)",
+        sideChip: "📡 Next FZD Match & Signal (Hover)",
+        fzdTitle: "🏓 Fan Zhendong's Next Match (2026 Season)",
+        stepScore: "⚡ Update score",
+        quickStarHd: "★ Quick star / planet update",
+        quickPh: "Star name (e.g. Sirius, Vega)...",
+        quickApply: "Assign",
+        hubSirius: "★ Sirius",
+        hubEarth: "🌏 EARTH (ASIA · EASTWARD) · FZD NEXT MATCH"
+      }
+    };
+
+    const starShapes = ["four-point", "diamond-flare", "halo-orb", "binary-ring"];
+    const starPalette = ["#ffffff", "#bae6fd", "#fde047", "#f9a8d4", "#c4b5fd", "#6ee7b7", "#fdba74"];
+    const communityOwners = ["Lin", "Minh", "Kaito", "Sora", "Hana", "Leo", "Nova", "Zed", "Mei", "Tuan", "Aoi", "Nora"];
+
+    const galaxyStars = Array.from({ length: 185 }, (_, i) => {
+      const arm = i % 4;
+      const radius = 85 + Math.pow(((i * 29) % 100) / 100, 0.76) * 355;
+      const baseAngle = (arm * Math.PI) / 2 + radius * 0.0115 + ((((i * 17) % 100) / 100) - 0.5) * 0.52;
+      const hasOwner = i % 6 === 0;
+      const isNamed = i < NAMED_GALAXY_STAR_NAMES.length || hasOwner;
+      const starName = i < NAMED_GALAXY_STAR_NAMES.length
+        ? NAMED_GALAXY_STAR_NAMES[i]
+        : (hasOwner ? `Sao của ${communityOwners[i % communityOwners.length]}` : `Vật thể sao #${i + 101}`);
+
+      return {
+        id: "star_" + i,
+        name: starName,
+        showOnHoverOnly: true,
+        x: Math.cos(baseAngle) * radius,
+        y: Math.sin(baseAngle) * radius * 0.64,
+        z: ((((i * 43) % 100) / 100) - 0.5) * 150,
+        size: hasOwner ? 3.8 : (1.7 + (i % 4) * 0.65),
+        shape: starShapes[i % starShapes.length],
+        color: starPalette[i % starPalette.length],
+        owner: hasOwner ? communityOwners[i % communityOwners.length] : null,
+        message: hasOwner ? `Chào từ vì sao của ${communityOwners[i % communityOwners.length]}! Cùng theo dõi nhé.` : null,
+        astroTitle: `${starName} (Milky Way Sector)`,
+        astroNote: i % 2 === 0
+          ? "Dải ngân hà Milky Way phát sáng từ khí ion hóa, bụi liên sao và hàng trăm tỉ ngôi sao."
+          : "Các ngôi sao có hình dạng biểu kiến khác nhau do nhiễu xạ quang học, hệ sao đôi hoặc vật chất bao quanh.",
+        userNotes: []
+      };
+    });
+
+    let lang = "vi";
+    let galaxyZoom = 1.0;
+    let isEarthArrival = false;
+    let syzygyBlend = 0;
+    let isDrifting = true;
+    let driftAngle = 0;
+    let lastTime = null;
+    let selectedMatchIndex = 0;
+    let pointerPos = { x: -9999, y: -9999 };
+    let hoveredMilestone = null;
+    let hoveredStar = null;
+
+    let assignedPlanet = {
+      label: "Vega",
+      star: STAR_CATALOG[1],
+      normalX: 170,
+      normalY: -88,
+      currentX: 170,
+      currentY: -88
+    };
+
+    const canvas = document.getElementById("spaceCanvas");
+    const ctx = canvas.getContext("2d");
+    const projectedStars = [];
+    const projectedMilestones = [];
+
+    function resizeCanvas() {
+      const zone = document.getElementById("universe-zone");
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(zone.clientWidth * dpr);
+      canvas.height = Math.floor(zone.clientHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function getText() {
+      return LOCALE[lang] || LOCALE.vi;
+    }
+
+    function applyGalaxyZoom(nextZoom) {
+      galaxyZoom = Math.min(2.2, Math.max(0.55, Number(nextZoom.toFixed(2))));
+      document.getElementById("galaxy-camera").style.transform = `scale(${galaxyZoom})`;
+      document.getElementById("zoom-readout").textContent = `${Math.round(galaxyZoom * 100)}%`;
+    }
+
+    function matchStarByName(val) {
+      if (!val) return null;
+      const q = val.trim().toLowerCase();
+      return STAR_CATALOG.find(
+        (s) =>
+          s.name.toLowerCase() === q ||
+          s.name.toLowerCase().includes(q) ||
+          q.includes(s.name.toLowerCase()) ||
+          s.desig.toLowerCase().includes(q)
+      ) || null;
+    }
+
+    function computeDistanceToSirius() {
+      const base = Number(assignedPlanet.star.distLy || 25);
+      return isEarthArrival ? Math.max(1.0, Number((base * 0.3).toFixed(1))) : base;
+    }
+
+    function localizedNote(item) {
+      if (lang === "de") return item.noteDe;
+      if (lang === "en") return item.noteEn;
+      return item.noteVi;
+    }
+
+    function localizedFact(star) {
+      if (lang === "de") return star.factDe;
+      if (lang === "en") return star.factEn;
+      return star.factVi;
+    }
+
+    function updatePlanetHud(milestoneDetail) {
+      const s = assignedPlanet.star;
+      const dist = computeDistanceToSirius();
+      document.getElementById("planet-distance-metric").textContent =
+        `Hành tinh: ${assignedPlanet.label} (${s.name}) · Cách Sirius: ${dist} ly`;
+
+      if (milestoneDetail) {
+        document.getElementById("planet-card-title").textContent = milestoneDetail.trailTitle;
+        document.getElementById("planet-card-info").textContent = localizedNote(milestoneDetail);
+      } else {
+        document.getElementById("planet-card-title").textContent =
+          `Hành tinh ${assignedPlanet.label} · ${s.desig} (Mag ${s.mag})`;
+        document.getElementById("planet-card-info").textContent = isEarthArrival
+          ? "Các vì sao quy tụ về Trái Đất (mặt Châu Á) cho trận đấu tiếp theo của Fan Zhendong."
+          : "Các dấu mốc giải đấu nằm ngay trên vệt sáng sao chổi của Sao Thiên Lang. Rê chuột qua sao hoặc mốc để xem tên & chi tiết.";
+      }
+
+      document.getElementById("planet-funfact-text").textContent = localizedFact(s);
+      document.getElementById("planet-source-link").href = s.url;
+    }
+
+    function updateMatchesUi() {
+      const m = FZD_SEASON_MATCHES[selectedMatchIndex] || FZD_SEASON_MATCHES[0];
+      document.getElementById("fzd-next-schedule").textContent =
+        `Mốc Trái Đất (Châu Á): ${m.datetime} · ${m.match} (${m.league})`;
+      document.getElementById("hub-match-tag").textContent =
+        `🌏 Trái Đất (Châu Á) · ${m.datetime} · ${m.match} · Tỉ số: ${m.score}`;
+
+      const sel = document.getElementById("signal-match-select");
+      const list = document.getElementById("signal-match-list");
+      sel.innerHTML = "";
+      list.innerHTML = "";
+
+      FZD_SEASON_MATCHES.forEach((item, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = `${item.datetime} — ${item.match}`;
+        if (idx === selectedMatchIndex) opt.selected = true;
+        sel.appendChild(opt);
+
+        const row = document.createElement("div");
+        row.className = "match-row";
+        row.innerHTML = `<span>${item.datetime} · ${item.match}</span><span class="score-badge">${item.score}</span>`;
+        list.appendChild(row);
+      });
+    }
+
+    function applyLanguageUi() {
+      const t = getText();
+      document.getElementById("entry-title").textContent = t.entryTitle;
+      document.getElementById("entry-desc").textContent = t.entryDesc;
+      document.getElementById("entry-name-input").placeholder = t.entryInputPh;
+      document.getElementById("entry-enter-btn").textContent = t.entryEnter;
+      document.getElementById("entry-random-btn").textContent = t.entryRand;
+
+      document.getElementById("top-chip").textContent = t.topChip;
+      document.getElementById("zoom-in-btn").textContent = t.zoomIn;
+      document.getElementById("zoom-out-btn").textContent = t.zoomOut;
+
+      const arrBtn = document.getElementById("arrival-mode-btn");
+      arrBtn.textContent = isEarthArrival ? t.arrivalOn : t.arrivalOff;
+      arrBtn.classList.toggle("active-mode", isEarthArrival);
+
+      document.getElementById("drift-toggle-btn").textContent = isDrifting ? t.driftOn : t.driftOff;
+      document.getElementById("reopen-entry-btn").textContent = t.reopenEntry;
+      document.getElementById("planet-chip").textContent = t.planetChip;
+      document.getElementById("side-chip").textContent = t.sideChip;
+      document.getElementById("fzd-next-title").textContent = t.fzdTitle;
+      document.getElementById("step-score-btn").textContent = t.stepScore;
+      document.getElementById("quick-star-hd").textContent = t.quickStarHd;
+      document.getElementById("quick-star-input").placeholder = t.quickPh;
+      document.getElementById("quick-apply-btn").textContent = t.quickApply;
+
+      document.getElementById("hub-title").textContent = isEarthArrival ? t.hubEarth : t.hubSirius;
+      document.getElementById("cosmos-root").classList.toggle("match-arrival", isEarthArrival);
+
+      updatePlanetHud(hoveredMilestone);
+      updateMatchesUi();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function openStarModal(starObj) {
+      const modal = document.getElementById("starModal");
+      const badge = document.getElementById("modalBadge");
+      const title = document.getElementById("modalTitle");
+      const body = document.getElementById("modalBody");
+      modal.classList.add("open");
+
+      if (starObj.owner) {
+        badge.textContent = "Vì sao của người dùng khác";
+        title.textContent = `★ ${starObj.owner} — ${starObj.name}`;
+        body.innerHTML = `
+          <p style="font-size: 13px; color: var(--muted); margin-bottom: 8px;">
+            Lời nhắn: "${escapeHtml(starObj.message)}"
+          </p>
+          <div class="chat-log" id="starChatLog">
+            <div class="chat-msg"><strong>${escapeHtml(starObj.owner)}:</strong> Xin chào lữ khách! Cùng theo dõi và cổ vũ nhé.</div>
+          </div>
+          <div class="row-flex">
+            <input id="chatInput" type="text" placeholder="Gửi lời nhắn tới ${escapeHtml(starObj.owner)}..." />
+            <button id="sendChatBtn" class="primary" type="button">Gửi</button>
+          </div>
+          <div class="game-box">
+            <div style="font-weight: 600; color: var(--gold); margin-bottom: 6px;">🎮 Mini-game: Đuổi nhịp quỹ đạo</div>
+            <p style="margin-bottom: 8px;">Bấm "Chốt quỹ đạo" để ghi điểm cùng ${escapeHtml(starObj.owner)}!</p>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span>Điểm của bạn: <strong id="miniGameScore">0</strong></span>
+              <button id="playMiniGameBtn" type="button">⚡ Chốt quỹ đạo</button>
+            </div>
+          </div>
+        `;
+
+        let gameScore = 0;
+        const chatLog = document.getElementById("starChatLog");
+        const chatInput = document.getElementById("chatInput");
+        const sendChatBtn = document.getElementById("sendChatBtn");
+        const playMiniGameBtn = document.getElementById("playMiniGameBtn");
+        const miniGameScoreEl = document.getElementById("miniGameScore");
+
+        const sendMsg = () => {
+          const txt = chatInput.value.trim();
+          if (!txt) return;
+          chatLog.innerHTML += `<div class="chat-msg" style="background: rgba(251,191,36,0.14);"><strong>Bạn:</strong> ${escapeHtml(txt)}</div>`;
+          chatInput.value = "";
+          chatLog.scrollTop = chatLog.scrollHeight;
+        };
+
+        sendChatBtn.addEventListener("click", sendMsg);
+        chatInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") sendMsg();
+        });
+        playMiniGameBtn.addEventListener("click", () => {
+          gameScore += 10 + Math.floor(Math.random() * 15);
+          miniGameScoreEl.textContent = String(gameScore);
+        });
+      } else {
+        badge.textContent = "Vì sao · Kiến thức thiên văn";
+        title.textContent = `✦ ${starObj.name}`;
+        const renderNotesList = () =>
+          starObj.userNotes.length
+            ? starObj.userNotes.map((n) => `<div class="astro-item">📘 ${escapeHtml(n)}</div>`).join("")
+            : `<div class="astro-item" style="color: var(--muted);">Chưa có ghi chú thiên văn bổ sung nào cho ngôi sao này.</div>`;
+
+        body.innerHTML = `
+          <div class="meta-box">
+            <strong>Kiến thức thiên văn:</strong>
+            <p style="margin-top: 4px; color: #dbeafe;">${escapeHtml(starObj.astroNote)}</p>
+          </div>
+          <div style="margin-top: 10px; font-size: 12.5px; font-weight: 600; color: var(--sirius);">
+            Viết thêm kiến thức thiên văn của bạn:
+          </div>
+          <div class="row-flex" style="margin-top: 6px;">
+            <input id="astroInput" type="text" placeholder="Ví dụ: Sao dãy chính tổng hợp hydro thành heli..." />
+            <button id="saveAstroBtn" class="primary" type="button">Lưu</button>
+          </div>
+          <div class="astro-list" id="astroNotesList">${renderNotesList()}</div>
+        `;
+
+        const astroInput = document.getElementById("astroInput");
+        const saveAstroBtn = document.getElementById("saveAstroBtn");
+        const astroNotesList = document.getElementById("astroNotesList");
+
+        const saveNote = () => {
+          const val = astroInput.value.trim();
+          if (!val) return;
+          starObj.userNotes.push(val);
+          astroInput.value = "";
+          astroNotesList.innerHTML = renderNotesList();
+        };
+
+        saveAstroBtn.addEventListener("click", saveNote);
+        astroInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") saveNote();
+        });
+      }
+    }
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      document.getElementById("starModal").classList.remove("open");
+    });
+    document.getElementById("starModal").addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) e.currentTarget.classList.remove("open");
+    });
+
+    function cubicBezier(p0, p1, p2, p3, t) {
+      const inv = 1 - t;
+      return inv * inv * inv * p0 + 3 * inv * inv * t * p1 + 3 * inv * t * t * p2 + t * t * t * p3;
+    }
+
+    function drawRadiantMilkyWay(w, h, cx, cy, timeSec) {
+      const coreGlow = ctx.createRadialGradient(cx, cy, 12, cx, cy, Math.max(w, h) * 0.62);
+      coreGlow.addColorStop(0, "rgba(125, 211, 252, 0.24)");
+      coreGlow.addColorStop(0.35, "rgba(139, 92, 246, 0.14)");
+      coreGlow.addColorStop(0.7, "rgba(56, 189, 248, 0.06)");
+      coreGlow.addColorStop(1, "rgba(3, 6, 18, 0)");
+      ctx.fillStyle = coreGlow;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-0.28 + Math.sin(timeSec * 0.12) * 0.04);
+
+      const band = ctx.createLinearGradient(-w * 0.58, 0, w * 0.58, 0);
+      band.addColorStop(0, "rgba(56, 189, 248, 0)");
+      band.addColorStop(0.25, "rgba(125, 211, 252, 0.12)");
+      band.addColorStop(0.5, "rgba(224, 242, 254, 0.18)");
+      band.addColorStop(0.75, "rgba(192, 132, 252, 0.12)");
+      band.addColorStop(1, "rgba(56, 189, 248, 0)");
+
+      ctx.fillStyle = band;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, w * 0.56, 76, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(186, 230, 253, 0.14)";
+      ctx.lineWidth = 2;
+      for (let arm = 0; arm < 2; arm++) {
+        ctx.beginPath();
+        for (let step = 0; step <= 40; step++) {
+          const u = step / 40;
+          const r = 45 + u * Math.min(w, h) * 0.44;
+          const theta = arm * Math.PI + u * 2.3 + timeSec * 0.05;
+          const px = Math.cos(theta) * r;
+          const py = Math.sin(theta) * r * 0.42;
+          if (step === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawShapedStar(sx, sy, radius, color, shape, isHovered, timeSec) {
+      ctx.save();
+      const pulse = 1 + Math.sin(timeSec * 3.5 + sx * 0.05) * 0.12;
+      const r = radius * (isHovered ? 1.45 : 1) * pulse;
+
+      const glow = ctx.createRadialGradient(sx, sy, 0.5, sx, sy, r * (isHovered ? 4.2 : 2.6));
+      glow.addColorStop(0, color);
+      glow.addColorStop(0.45, color + "66");
+      glow.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(sx, sy, r * (isHovered ? 4.2 : 2.6), 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = color;
+      ctx.strokeStyle = color;
+
+      if (shape === "four-point") {
+        ctx.beginPath();
+        const outer = r * 2.1;
+        const inner = r * 0.48;
+        for (let k = 0; k < 8; k++) {
+          const ang = (k * Math.PI) / 4;
+          const rad = k % 2 === 0 ? outer : inner;
+          const px = sx + Math.cos(ang) * rad;
+          const py = sy + Math.sin(ang) * rad;
+          if (k === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+      } else if (shape === "diamond-flare") {
+        ctx.lineWidth = Math.max(1, r * 0.42);
+        ctx.beginPath();
+        ctx.moveTo(sx - r * 2.2, sy);
+        ctx.lineTo(sx + r * 2.2, sy);
+        ctx.moveTo(sx, sy - r * 2.2);
+        ctx.lineTo(sx, sy + r * 2.2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(sx, sy, r * 0.85, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (shape === "halo-orb") {
+        ctx.beginPath();
+        ctx.arc(sx, sy, r * 0.95, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+        ctx.beginPath();
+        ctx.arc(sx, sy, r * 1.75, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(sx - r * 0.55, sy, r * 0.72, 0, Math.PI * 2);
+        ctx.arc(sx + r * 0.65, sy - r * 0.25, r * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.ellipse(sx, sy, r * 2.1, r * 0.65, -0.35, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function drawSiriusTrailAndMilestones(siriusX, siriusY, timeSec) {
+      const shrink = 1 - 0.55 * syzygyBlend;
+      const p0x = siriusX;
+      const p0y = siriusY;
+      const p1x = siriusX - 115 * shrink;
+      const p1y = siriusY - 26 * shrink;
+      const p2x = siriusX - 245 * shrink;
+      const p2y = siriusY + 42 * shrink;
+      const p3x = siriusX - 365 * shrink;
+      const p3y = siriusY + 112 * shrink;
+
+      // Vệt sáng phát sáng của Sao Thiên Lang
+      const trailGrad = ctx.createLinearGradient(p0x, p0y, p3x, p3y);
+      trailGrad.addColorStop(0, "rgba(125, 211, 252, 0.78)");
+      trailGrad.addColorStop(0.45, "rgba(255, 209, 102, 0.45)");
+      trailGrad.addColorStop(0.85, "rgba(244, 114, 182, 0.2)");
+      trailGrad.addColorStop(1, "rgba(255, 209, 102, 0)");
+
+      ctx.save();
+      ctx.strokeStyle = trailGrad;
+      ctx.lineWidth = 13;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(p0x, p0y);
+      ctx.bezierCurveTo(p1x, p1y, p2x, p2y, p3x, p3y);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.42)";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(p0x, p0y);
+      ctx.bezierCurveTo(p1x, p1y, p2x, p2y, p3x, p3y);
+      ctx.stroke();
+      ctx.restore();
+
+      // 112 điểm sáng giải thưởng dọc vệt sáng
+      for (let i = 0; i < 112; i++) {
+        const u = (i + 1) / 113;
+        const px = cubicBezier(p0x, p1x, p2x, p3x, u);
+        const py = cubicBezier(p0y, p1y, p2y, p3y, u);
+        const twinkle = 0.6 + 0.4 * Math.sin(timeSec * 3.4 + i * 0.42);
+        const r = Math.max(1.1, 3.1 - u * 1.5);
+
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fillStyle = i < 15
+          ? `rgba(255, 209, 102, ${0.92 * twinkle})`
+          : `rgba(186, 230, 253, ${0.72 * twinkle})`;
+        ctx.fill();
+      }
+
+      // Các dấu mốc giải đấu đặt trực tiếp trên vệt sáng của Sao Thiên Lang
+      projectedMilestones.length = 0;
+      SIRIUS_TRAIL_MILESTONES.forEach((m, idx) => {
+        const mx = cubicBezier(p0x, p1x, p2x, p3x, m.t);
+        const my = cubicBezier(p0y, p1y, p2y, p3y, m.t);
+        const isHovered = hoveredMilestone && hoveredMilestone.shortTag === m.shortTag;
+
+        projectedMilestones.push({ x: mx, y: my, milestone: m });
+
+        ctx.save();
+        const halo = ctx.createRadialGradient(mx, my, 1, mx, my, isHovered ? 18 : 11);
+        halo.addColorStop(0, "#ffd166");
+        halo.addColorStop(1, "rgba(255, 209, 102, 0)");
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(mx, my, isHovered ? 18 : 11, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(mx, my, isHovered ? 5.8 : 4.2, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#ffd166";
+        ctx.stroke();
+
+        // Tên dấu mốc chỉ hiện khi rê chuột tới
+        if (isHovered) {
+          ctx.font = "bold 11.5px system-ui, sans-serif";
+          const label = m.shortTag;
+          const tw = ctx.measureText(label).width;
+          const lx = mx + 10;
+          const ly = my - 10 - idx * 2;
+          ctx.fillStyle = "rgba(8, 14, 34, 0.9)";
+          ctx.fillRect(lx - 4, ly - 11, tw + 8, 16);
+          ctx.fillStyle = "#ffd166";
+          ctx.fillText(label, lx, ly);
+        }
+        ctx.restore();
+      });
+    }
+
+    function renderCanvas(now) {
+      if (lastTime === null) lastTime = now;
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (isDrifting) {
+        driftAngle += dt * (isEarthArrival ? 0.55 : 0.28);
+      }
+
+      const targetBlend = isEarthArrival ? 1 : 0;
+      syzygyBlend += (targetBlend - syzygyBlend) * Math.min(1, dt * 4);
+
+      const zone = document.getElementById("universe-zone");
+      const w = zone.clientWidth;
+      const h = zone.clientHeight;
+      const cx = w * 0.5;
+      const cy = h * 0.52;
+
+      ctx.clearRect(0, 0, w, h);
+      drawRadiantMilkyWay(w, h, cx, cy, now * 0.001);
+      drawSiriusTrailAndMilestones(cx, cy, now * 0.001);
+
+      projectedStars.length = 0;
+
+      galaxyStars.forEach((st, idx) => {
+        const rot = driftAngle * 0.25 + idx * 0.04;
+        const normX = st.x * Math.cos(rot) - st.y * Math.sin(rot);
+        const normY = st.x * Math.sin(rot) + st.y * Math.cos(rot);
+
+        const clusterR = 88 + (idx % 10) * 14;
+        const clusterAng = driftAngle * 1.4 + idx * 0.65;
+        const syzX = Math.cos(clusterAng) * clusterR;
+        const syzY = Math.sin(clusterAng) * clusterR * 0.75;
+
+        const px = cx + (normX + (syzX - normX) * syzygyBlend);
+        const py = cy + (normY + (syzY - normY) * syzygyBlend);
+
+        const distToMouse = Math.hypot(pointerPos.x - px, pointerPos.y - py);
+        const isHovered = distToMouse < 18;
+        if (isHovered) {
+          hoveredStar = st;
+        }
+
+        drawShapedStar(px, py, st.size, st.color, st.shape, isHovered, now * 0.001);
+        projectedStars.push({ sx: px, sy: py, star: st });
+
+        // Chỉ hiển thị tên ngôi sao khi rê chuột tới gần ngôi sao đó
+        if (isHovered && st.name) {
+          ctx.save();
+          ctx.font = "bold 11.5px system-ui, sans-serif";
+          const txt = st.owner ? `${st.name} (${st.owner})` : st.name;
+          const tw = ctx.measureText(txt).width;
+          ctx.fillStyle = "rgba(8, 14, 34, 0.92)";
+          ctx.fillRect(px + 10, py - 18, tw + 10, 18);
+          ctx.strokeStyle = "rgba(124, 198, 254, 0.45)";
+          ctx.strokeRect(px + 10, py - 18, tw + 10, 18);
+          ctx.fillStyle = "#f8fafc";
+          ctx.fillText(txt, px + 15, py - 5);
+          ctx.restore();
+        }
+      });
+
+      const syzUserX = Math.cos(driftAngle * 1.8) * 92;
+      const syzUserY = Math.sin(driftAngle * 1.8) * 66;
+      const targetUserX = assignedPlanet.normalX + (syzUserX - assignedPlanet.normalX) * syzygyBlend;
+      const targetUserY = assignedPlanet.normalY + (syzUserY - assignedPlanet.normalY) * syzygyBlend;
+
+      assignedPlanet.currentX += (targetUserX - assignedPlanet.currentX) * 0.12;
+      assignedPlanet.currentY += (targetUserY - assignedPlanet.currentY) * 0.12;
+
+      const upx = cx + assignedPlanet.currentX;
+      const upy = cy + assignedPlanet.currentY;
+      const userHovered = Math.hypot(pointerPos.x - upx, pointerPos.y - upy) < 20;
+
+      drawShapedStar(upx, upy, 5.2, assignedPlanet.star.color || "#34d399", "halo-orb", userHovered, now * 0.001);
+      if (userHovered) {
+        ctx.save();
+        ctx.font = "bold 11.5px system-ui, sans-serif";
+        const uLabel = `🪐 ${assignedPlanet.label}`;
+        const uw = ctx.measureText(uLabel).width;
+        ctx.fillStyle = "rgba(8, 14, 34, 0.92)";
+        ctx.fillRect(upx + 11, upy - 18, uw + 10, 18);
+        ctx.fillStyle = "#a7f3d0";
+        ctx.fillText(uLabel, upx + 16, upy - 5);
+        ctx.restore();
+      }
+
+      requestAnimationFrame(renderCanvas);
+    }
+
+    canvas.addEventListener("pointermove", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      pointerPos.x = e.clientX - rect.left;
+      pointerPos.y = e.clientY - rect.top;
+
+      let foundMilestone = null;
+      for (const mItem of projectedMilestones) {
+        if (Math.hypot(pointerPos.x - mItem.x, pointerPos.y - mItem.y) < 16) {
+          foundMilestone = mItem.milestone;
+          break;
+        }
+      }
+      if (foundMilestone !== hoveredMilestone) {
+        hoveredMilestone = foundMilestone;
+        if (hoveredMilestone) {
+          document.getElementById("planet-hud").classList.add("revealed");
+        }
+        updatePlanetHud(hoveredMilestone);
+      }
+    });
+
+    canvas.addEventListener("click", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+
+      for (const mItem of projectedMilestones) {
+        if (Math.hypot(px - mItem.x, py - mItem.y) < 16) {
+          hoveredMilestone = mItem.milestone;
+          document.getElementById("planet-hud").classList.add("revealed");
+          updatePlanetHud(hoveredMilestone);
+          return;
+        }
+      }
+
+      let hit = null;
+      let best = 18;
+      for (const item of projectedStars) {
+        const d = Math.hypot(item.sx - px, item.sy - py);
+        if (d < best) {
+          best = d;
+          hit = item.star;
+        }
+      }
+      if (hit) {
+        openStarModal(hit);
+      }
+    });
+
+    function assignStarFromText(rawText, forceRandom = false) {
+      if (forceRandom || !rawText) {
+        const pick = STAR_CATALOG[Math.floor(Math.random() * STAR_CATALOG.length)];
+        assignedPlanet.label = pick.name;
+        assignedPlanet.star = pick;
+      } else {
+        const matched = matchStarByName(rawText);
+        if (matched) {
+          assignedPlanet.label = matched.name;
+          assignedPlanet.star = matched;
+        } else {
+          const fallback = STAR_CATALOG[rawText.length % STAR_CATALOG.length];
+          assignedPlanet.label = rawText.trim();
+          assignedPlanet.star = fallback;
+        }
+      }
+      document.getElementById("quick-star-input").value = assignedPlanet.label;
+      updatePlanetHud(hoveredMilestone);
+    }
+
+    function dropIntoPlanetUniverse(forceRandom = false) {
+      const raw = document.getElementById("entry-name-input").value.trim();
+      assignStarFromText(raw, forceRandom);
+
+      const root = document.getElementById("cosmos-root");
+      const overlay = document.getElementById("entry-overlay");
+      root.classList.add("dropping");
+      overlay.classList.add("hidden");
+
+      setTimeout(() => {
+        root.classList.remove("dropping");
+      }, 850);
+    }
+
+    document.getElementById("entry-enter-btn").addEventListener("click", () => dropIntoPlanetUniverse(false));
+    document.getElementById("entry-random-btn").addEventListener("click", () => dropIntoPlanetUniverse(true));
+    document.getElementById("entry-name-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") dropIntoPlanetUniverse(false);
+    });
+    document.getElementById("reopen-entry-btn").addEventListener("click", () => {
+      document.getElementById("entry-name-input").value = assignedPlanet.label;
+      document.getElementById("entry-overlay").classList.remove("hidden");
+    });
+
+    document.getElementById("zoom-in-btn").addEventListener("click", () => applyGalaxyZoom(galaxyZoom + 0.2));
+    document.getElementById("zoom-out-btn").addEventListener("click", () => applyGalaxyZoom(galaxyZoom - 0.2));
+    document.getElementById("zoom-reset-btn").addEventListener("click", () => applyGalaxyZoom(1.0));
+    document.getElementById("universe-zone").addEventListener("wheel", (e) => {
+      if (!document.getElementById("entry-overlay").classList.contains("hidden")) return;
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.12 : -0.12;
+      applyGalaxyZoom(galaxyZoom + delta);
+    }, { passive: false });
+
+    document.getElementById("arrival-mode-btn").addEventListener("click", () => {
+      isEarthArrival = !isEarthArrival;
+      applyLanguageUi();
+    });
+
+    document.getElementById("drift-toggle-btn").addEventListener("click", () => {
+      isDrifting = !isDrifting;
+      applyLanguageUi();
+    });
+
+    document.getElementById("lang-select").addEventListener("change", (e) => {
+      lang = e.target.value;
+      applyLanguageUi();
+    });
+
+    document.getElementById("signal-match-select").addEventListener("change", (e) => {
+      selectedMatchIndex = Number(e.target.value) || 0;
+      updateMatchesUi();
+    });
+
+    document.getElementById("step-score-btn").addEventListener("click", () => {
+      selectedMatchIndex = (selectedMatchIndex + 1) % FZD_SEASON_MATCHES.length;
+      updateMatchesUi();
+    });
+
+    document.getElementById("quick-apply-btn").addEventListener("click", () => {
+      const val = document.getElementById("quick-star-input").value.trim();
+      assignStarFromText(val, !val);
+    });
+
+    document.getElementById("quick-rand-btn").addEventListener("click", () => {
+      assignStarFromText("", true);
+    });
+
+    document.getElementById("planet-hud").addEventListener("mouseleave", () => {
+      hoveredMilestone = null;
+      document.getElementById("planet-hud").classList.remove("revealed");
+      updatePlanetHud(null);
+    });
+
+    window.addEventListener("resize", resizeCanvas);
+
+    resizeCanvas();
+    applyGalaxyZoom(1.0);
+    applyLanguageUi();
+    requestAnimationFrame(renderCanvas);
+  </script>
+</body>
+</html>
