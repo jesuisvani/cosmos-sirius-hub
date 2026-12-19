@@ -1860,27 +1860,63 @@ const DAILY_ASTRONOMY_EVENTS = {
     const NASA_GALACTIC_CENTER_BG = {
       sourcePage: "https://science.nasa.gov/asset/hubble/hubble-spitzer-color-mosaic-of-the-galactic-center/",
       preferredResolution: "6149x2902",
+      candidates: [
+        "./hubble-spitzer-galactic-center-6149.jpg",
+        "./hubble-spitzer-galactic-center-6149.webp",
+        "./galactic-center-mosaic.jpg"
+      ],
       imageUrl: "",
       loaded: false,
       image: new Image()
     };
 
-    (function initNasaMosaicBackground() {
+    function setNasaMosaicUrl(url) {
       const sheetEl = document.querySelector(".milky-way-sheet");
-      if (!sheetEl) return;
-      if (!NASA_GALACTIC_CENTER_BG.imageUrl) return;
+      const statusEl = document.getElementById("sync-status-line");
+      if (!sheetEl || !url) return;
 
-      NASA_GALACTIC_CENTER_BG.image.crossOrigin = "anonymous";
-      NASA_GALACTIC_CENTER_BG.image.onload = () => {
+      NASA_GALACTIC_CENTER_BG.imageUrl = url;
+      const probe = new Image();
+      probe.crossOrigin = "anonymous";
+      probe.onload = () => {
+        NASA_GALACTIC_CENTER_BG.image = probe;
         NASA_GALACTIC_CENTER_BG.loaded = true;
-        sheetEl.style.backgroundImage = `url("${NASA_GALACTIC_CENTER_BG.imageUrl}")`;
-        sheetEl.style.opacity = "0.78";
+        sheetEl.style.backgroundImage = `url("${url}")`;
+        sheetEl.style.opacity = "0.82";
+        if (statusEl) {
+          statusEl.textContent = `Đã tải nền NASA (${probe.naturalWidth}×${probe.naturalHeight})`;
+        }
       };
-      NASA_GALACTIC_CENTER_BG.image.onerror = () => {
+      probe.onerror = () => {
         NASA_GALACTIC_CENTER_BG.loaded = false;
-        sheetEl.style.opacity = "0";
       };
-      NASA_GALACTIC_CENTER_BG.image.src = NASA_GALACTIC_CENTER_BG.imageUrl;
+      probe.src = url;
+    }
+
+    (function initNasaMosaicBackground() {
+      const queryUrl = new URLSearchParams(window.location.search).get("bg");
+      const list = queryUrl ? [queryUrl, ...NASA_GALACTIC_CENTER_BG.candidates] : NASA_GALACTIC_CENTER_BG.candidates;
+      let idx = 0;
+
+      const tryNext = () => {
+        if (idx >= list.length) {
+          const statusEl = document.getElementById("sync-status-line");
+          if (statusEl && !statusEl.textContent.includes("Chưa có file ảnh NASA")) {
+            statusEl.textContent += " · Chưa có file ảnh NASA cục bộ (đặt hubble-spitzer-galactic-center-6149.jpg hoặc ?bg=URL)";
+          }
+          return;
+        }
+        const candidate = list[idx++];
+        const probe = new Image();
+        probe.crossOrigin = "anonymous";
+        probe.onload = () => {
+          setNasaMosaicUrl(candidate);
+        };
+        probe.onerror = tryNext;
+        probe.src = candidate;
+      };
+
+      tryNext();
     })();
 
     function syncBackgroundOverscan(zoomValue) {
