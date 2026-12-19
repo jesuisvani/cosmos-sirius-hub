@@ -52,10 +52,19 @@
 
     .milky-way-sheet {
       position: absolute;
-      inset: 0;
+      inset: -60%;
+      width: 220%;
+      height: 220%;
       pointer-events: none;
-      z-index: 1;
-      opacity: 0;
+      z-index: 0;
+      opacity: 0.72;
+      background-color: #02030a;
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-size: cover;
+      transform-origin: 50% 50%;
+      transition: opacity 0.4s ease, transform 0.25s ease-out;
+      filter: saturate(1.12) contrast(1.06) brightness(0.68);
     }
 
     .universe-zone {
@@ -1445,6 +1454,7 @@
     function applyGalaxyZoom(nextZoom) {
       galaxyZoom = Math.min(2.2, Math.max(0.55, Number(nextZoom.toFixed(2))));
       document.getElementById("galaxy-camera").style.transform = `scale(${galaxyZoom})`;
+      syncBackgroundOverscan(galaxyZoom);
       document.getElementById("zoom-readout").textContent = `${Math.round(galaxyZoom * 100)}%`;
     }
 
@@ -1844,14 +1854,64 @@ const DAILY_ASTRONOMY_EVENTS = {
       };
     });
 
+    // Nguồn ảnh gốc: https://science.nasa.gov/asset/hubble/hubble-spitzer-color-mosaic-of-the-galactic-center/
+    // Độ phân giải cao nhất trên trang NASA: 6149 x 2902 (JPG ~10.93 MB / TIF ~38.53 MB).
+    // Đặt imageUrl thành file local (vd: "./hubble-spitzer-galactic-center-6149.jpg") hoặc URL ảnh trực tiếp đã xác thực.
+    const NASA_GALACTIC_CENTER_BG = {
+      sourcePage: "https://science.nasa.gov/asset/hubble/hubble-spitzer-color-mosaic-of-the-galactic-center/",
+      preferredResolution: "6149x2902",
+      imageUrl: "",
+      loaded: false,
+      image: new Image()
+    };
+
+    (function initNasaMosaicBackground() {
+      const sheetEl = document.querySelector(".milky-way-sheet");
+      if (!sheetEl) return;
+      if (!NASA_GALACTIC_CENTER_BG.imageUrl) return;
+
+      NASA_GALACTIC_CENTER_BG.image.crossOrigin = "anonymous";
+      NASA_GALACTIC_CENTER_BG.image.onload = () => {
+        NASA_GALACTIC_CENTER_BG.loaded = true;
+        sheetEl.style.backgroundImage = `url("${NASA_GALACTIC_CENTER_BG.imageUrl}")`;
+        sheetEl.style.opacity = "0.78";
+      };
+      NASA_GALACTIC_CENTER_BG.image.onerror = () => {
+        NASA_GALACTIC_CENTER_BG.loaded = false;
+        sheetEl.style.opacity = "0";
+      };
+      NASA_GALACTIC_CENTER_BG.image.src = NASA_GALACTIC_CENTER_BG.imageUrl;
+    })();
+
+    function syncBackgroundOverscan(zoomValue) {
+      const sheetEl = document.querySelector(".milky-way-sheet");
+      if (!sheetEl) return;
+      // Bù trừ khi zoom out (< 1) để ảnh phủ kín toàn màn hình không hở viền
+      const invScale = zoomValue < 1 ? (1 / zoomValue) * 1.08 : 1.0;
+      sheetEl.style.transform = `scale(${invScale.toFixed(3)})`;
+    }
+
     function drawRadiantMilkyWay(w, h, cx, cy, timeSec) {
-      // Nền không gian sâu (không tạo mảng mờ quá sáng)
-      const bg = ctx.createLinearGradient(0, 0, w, h);
-      bg.addColorStop(0, "#02030a");
-      bg.addColorStop(0.5, "#050712");
-      bg.addColorStop(1, "#010206");
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, w, h);
+      // Nền không gian sâu (nhường chỗ cho ảnh ghép NASA khi đã tải)
+      if (!NASA_GALACTIC_CENTER_BG.loaded) {
+        const bg = ctx.createLinearGradient(0, 0, w, h);
+        bg.addColorStop(0, "#02030a");
+        bg.addColorStop(0.5, "#050712");
+        bg.addColorStop(1, "#010206");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+      } else {
+        ctx.clearRect(0, 0, w, h);
+        const img = NASA_GALACTIC_CENTER_BG.image;
+        const overscan = galaxyZoom < 1 ? (1.25 / galaxyZoom) : 1.15;
+        const scale = Math.max((w * overscan) / img.width, (h * overscan) / img.height);
+        const dw = img.width * scale;
+        const dh = img.height * scale;
+        ctx.save();
+        ctx.globalAlpha = 0.42;
+        ctx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
+        ctx.restore();
+      }
 
       // Dải ngân hà chéo nghiêng: sắc xanh-tím-hồng ấm mờ ảo ở lõi
       ctx.save();
