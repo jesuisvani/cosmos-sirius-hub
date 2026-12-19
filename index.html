@@ -362,29 +362,53 @@
     .disclaimer-hover-hud {
       bottom: 14px;
       right: 16px;
-      width: 390px;
-      max-width: calc(100vw - 32px);
+      width: 44px;
+      height: 44px;
       text-align: right;
     }
 
     .disclaimer-hover-hud .hud-chip {
-      justify-content: flex-end;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border-radius: 50%;
+      justify-content: center;
+      align-items: center;
+      background: rgba(4, 8, 22, 0.92);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .disclaimer-hover-hud:hover .hud-chip,
+    .disclaimer-hover-hud:focus-within .hud-chip {
+      transform: scale(1.06);
+      border-color: var(--sirius);
+      background: rgba(8, 14, 34, 0.96);
     }
 
     .disclaimer-hover-hud .hud-panel {
-      margin-bottom: 8px;
+      position: fixed;
+      bottom: 68px;
+      right: 16px;
+      width: 390px;
+      max-width: calc(100vw - 32px);
+      margin-bottom: 0;
       text-align: left;
       opacity: 0;
-      transform: translateY(8px);
+      transform: translateY(8px) scale(0.98);
       pointer-events: none;
-      transition: opacity 0.25s ease, transform 0.25s ease;
+      visibility: hidden;
+      transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
     }
 
     .disclaimer-hover-hud:hover .hud-panel,
     .disclaimer-hover-hud:focus-within .hud-panel {
       opacity: 1;
-      transform: translateY(0);
+      transform: translateY(0) scale(1);
       pointer-events: auto;
+      visibility: visible;
     }
 
     .side-windows .hud-panel {
@@ -786,7 +810,12 @@
     </div>
 
     <div class="hover-hud disclaimer-hover-hud" tabindex="0">
-      <div class="hud-chip" id="disclaimer-chip">ⓘ Lưu ý &amp; Tuyên bố miễn trừ (Rê chuột)</div>
+      <div class="hud-chip" id="disclaimer-chip" aria-label="Disclaimer" title="Disclaimer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M22 2L11 13"></path>
+          <path d="M22 2L15 22L11 13L2 9L22 2Z"></path>
+        </svg>
+      </div>
       <div class="hud-panel">
         <div class="compact-card">
           <div class="card-hd" id="disclaimer-title">ⓘ Tuyên bố miễn trừ trách nhiệm &amp; Ghi chú dự án</div>
@@ -1470,7 +1499,9 @@
       const t = getText();
       document.documentElement.lang = t.htmlLang;
       document.title = t.docTitle;
-      document.getElementById("disclaimer-chip").textContent = t.disclaimerChip;
+      const dChip = document.getElementById("disclaimer-chip");
+      dChip.setAttribute("aria-label", t.disclaimerTitle);
+      dChip.setAttribute("title", t.disclaimerTitle);
       document.getElementById("disclaimer-title").textContent = t.disclaimerTitle;
       document.getElementById("disclaimer-body").innerHTML = t.disclaimerBody;
       const dLink = document.querySelector(".disclaimer-hover-hud .ext-link");
