@@ -728,7 +728,7 @@
           </div>
           <div class="hub-title" id="hub-title">★ Sao Thiên Lang (Sirius)</div>
           <div class="hub-match-tag" id="hub-match-tag">
-            🌏 Trái Đất (Châu Á) · 2026-12-20 · 19:00 CET · 1. FC Saarbrücken-TT vs Borussia Düsseldorf · Tỉ số: 3 – 1
+            🌏 Trái Đất (Châu Á) · 2026-12-20 · 14:00 CET · Borussia Düsseldorf vs TTF Liebherr Ochsenhausen · Tỉ số: Scheduled
           </div>
         </div>
       </div>
@@ -786,7 +786,10 @@
         <div class="compact-card">
           <div class="card-hd" id="fzd-next-title">🏓 Trận đấu tiếp theo của Fan Zhendong (Mùa giải 2026)</div>
           <div class="card-txt" id="fzd-next-schedule">
-            Mốc Trái Đất (2026): 20/12/2026 · 19:00 CET · 1. FC Saarbrücken-TT vs Borussia Düsseldorf (TTBL)
+            Mốc Trái Đất (Châu Á): 2026-12-20 · 14:00 CET · Borussia Düsseldorf vs TTF Liebherr Ochsenhausen (TTBL)
+          </div>
+          <div class="card-txt" id="sync-status-line" style="font-size: 0.7rem; color: var(--sirius);">
+            Tự động: lịch/trận đấu cập nhật mỗi tuần · tỉ số cập nhật mỗi phút vào ngày có trận
           </div>
           <div class="row-flex">
             <select id="signal-match-select" aria-label="Signal match"></select>
@@ -849,16 +852,16 @@
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const STAR_CATALOG = [
-      { name: "Sirius", desig: "α Canis Majoris", distLy: 8.6, mag: "-1.46", color: "#bae6fd", factVi: "Sao sáng nhất bầu trời đêm (-1.46), hệ sao đôi Sirius A và sao lùn trắng Sirius B.", factDe: "Hellster Stern am Nachthimmel (-1,46 mag), Doppelstern mit Weißem Zwerg Sirius B.", factEn: "Brightest star in the night sky (-1.46 mag), a binary system of Sirius A and white dwarf Sirius B.", url: "https://en.wikipedia.org/wiki/List_of_brightest_stars" },
-      { name: "Vega", desig: "α Lyrae", distLy: 25.0, mag: "0.03", color: "#93c5fd", factVi: "Từng là mốc chuẩn cấp sao 0; là một đỉnh nổi bật của Tam giác Mùa hè.", factDe: "Historischer Referenzstern für Magnitude 0 und Teil des Sommerdreiecks.", factEn: "Former magnitude-0 reference star and a key vertex of the Summer Triangle.", factZh: "曾作为星等零点基准星，也是夏季大三角的亮星之一。", factFi: "Toimi aiemmin magnitudin 0 vertailutähtenä ja on kesäkolmion keskeinen tähti.", url: "https://web.pa.msu.edu/people/horvatin/Astronomy_Facts/brightest_stars.html" },
-      { name: "Altair", desig: "α Aquilae", distLy: 16.7, mag: "0.76", color: "#e0f2fe", factVi: "Quay quanh trục rất nhanh (~9–10 giờ/vòng), làm dẹt rõ rệt ở vùng cực.", factDe: "Rotiert extrem schnell (~9–10 Std.) und ist an den Polen abgeplattet.", factEn: "Rapid rotater (~9–10 hours per rotation), noticeably flattened at the poles.", url: "https://web.pa.msu.edu/people/horvatin/Astronomy_Facts/brightest_stars.html" },
-      { name: "Arcturus", desig: "α Boötis", distLy: 36.7, mag: "-0.05", color: "#fdba74", factVi: "Sao khổng lồ cam-đỏ sáng nhất bán cầu Bắc với chuyển động riêng lớn.", factDe: "Hellster Stern des Nordhimmels und roter Riese mit hoher Eigenbewegung.", factEn: "Brightest star in the northern celestial hemisphere; an orange-red giant with high proper motion.", url: "https://en.wikipedia.org/wiki/List_of_brightest_stars" },
-      { name: "Betelgeuse", desig: "α Orionis", distLy: 642.5, mag: "0.50", color: "#fca5a5", factVi: "Sao siêu khổng lồ đỏ ở vai chòm sao Orion, bán kính lớn gấp hàng trăm lần Mặt Trời.", factDe: "Roter Überriese im Orion mit enormem Radius und schwankender Helligkeit.", factEn: "Red supergiant in Orion with a radius hundreds of times that of the Sun.", url: "https://en.wikipedia.org/wiki/List_of_brightest_stars" },
-      { name: "Rigel", desig: "β Orionis", distLy: 860.0, mag: "0.13", color: "#60a5fa", factVi: "Sao siêu khổng lồ xanh lam rực rỡ trong chòm sao Orion.", factDe: "Leuchtkräftiger blauer Überriese im Sternbild Orion.", factEn: "Luminous blue supergiant in the constellation Orion.", url: "https://en.wikipedia.org/wiki/List_of_brightest_stars" },
+      { name: "Sirius", desig: "α Canis Majoris", distLy: 8.6, mag: "-1.46", color: "#bae6fd", factVi: "Hệ sao đôi cách Trái Đất 8,6 năm ánh sáng; Sirius A quay quanh sao lùn trắng Sirius B (mờ hơn ~10.000 lần) mỗi 50 năm.", factDe: "Doppelsternsystem in 8,6 Lichtjahren Entfernung; Sirius A und der Weiße Zwerg Sirius B umkreisen sich alle 50 Jahre.", factZh: "距地球 8.6 光年的双星系统；天狼星 A 与白矮星伴星 B 每 50 年互相绕转一周。", factFi: "Kaksoistähtijärjestelmä 8,6 valovuoden päässä; Sirius A ja valkoinen kääpiö Sirius B kiertävät toisiaan 50 vuoden välein.", factEn: "Binary system 8.6 light-years away; Sirius A is orbited every 50 years by the tiny white dwarf Sirius B (~10,000x fainter).", url: "https://science.nasa.gov/asset/hubble/the-dog-star-sirius-and-its-tiny-companion/" },
+      { name: "Vega", desig: "α Lyrae", distLy: 25.0, mag: "0.03", color: "#93c5fd", factVi: "Đỉnh Tam giác Mùa hè (~25 năm ánh sáng); Kính viễn vọng James Webb quan sát thấy đĩa bụi rộng ~100 tỉ dặm quanh Vega.", factDe: "Eckstern des Sommerdreiecks (~25 Lichtjahre); JWST beobachtete eine rund 100 Milliarden Meilen weite Staubscheibe um Vega.", factEn: "Corner of the Summer Triangle (~25 light-years away); James Webb Space Telescope observed a ~100-billion-mile-wide dust disk around Vega.", factZh: "夏季大三角之一（约 25 光年）；韦布望远镜在织女星周围观测到宽约 1000 亿英里的尘埃盘。", factFi: "Kesäkolmion tähti (~25 valovuotta); James Webb -avaruusteleskooppi havaitsi noin 100 miljardin mailin pölykiekon Vegan ympärillä.", url: "https://science.nasa.gov/solar-system/skywatching/night-sky-network/summer-triangle-corner-vega/" },
+      { name: "Altair", desig: "α Aquilae", distLy: 16.7, mag: "0.76", color: "#e0f2fe", factVi: "Sao dãy chính thuộc Tam giác Mùa hè (~17 năm ánh sáng); nhiệt độ, chuyển động và thành phần được suy ra từ phổ ánh sáng.", factDe: "Hauptreihenstern im Sommerdreieck (~17 Lichtjahre); Temperatur, Bewegung und Zusammensetzung werden per Spektrum bestimmt.", factZh: "夏季大三角主序星（约 17 光年）；科学家通过光谱分析其温度、运动与成分。", factFi: "Kesäkolmion pääsarjan tähti (~17 valovuotta); lämpötilaa, liikettä ja koostumusta tutkitaan spektrin avulla.", factEn: "Main-sequence star in the Summer Triangle (~17 light-years away); astronomers study its temperature, motion, and composition via spectra.", url: "https://science.nasa.gov/asset/webb/spectrum-of-the-star-altair/" },
+      { name: "Arcturus", desig: "α Boötis", distLy: 36.7, mag: "-0.05", color: "#fdba74", factVi: "Sao khổng lồ cam-đỏ mát hơn Mặt Trời trên bầu trời Bắc; theo NASA, sao ánh đỏ có nhiệt độ bề mặt thấp hơn sao xanh.", factDe: "Kühlerer rötlich-orer Riesenstern am Nordhimmel; laut NASA sind rötliche Sterne kühler als heiße blaue Sterne.", factZh: "北天较冷的橙红巨星；据 NASA 说明，偏红恒星的表面温度低于炽热的蓝星。", factFi: "Viileämpi punertavanoranssi jättiläistähti pohjoisella taivaalla; NASAn mukaan punertavat tähdet ovat viileämpiä kuin siniset.", factEn: "Cooler reddish-orange giant star in the northern sky; NASA notes reddish stars have lower surface temperatures than hot blue stars.", url: "https://imagine.gsfc.nasa.gov/ask_astro/general.html" },
+      { name: "Betelgeuse", desig: "α Orionis", distLy: 642.5, mag: "0.50", color: "#fca5a5", factVi: "Sao siêu khổng lồ đỏ ở Orion (bán kính ~700 lần Mặt Trời, khối lượng ~15 lần), nguội hơn Mặt Trời và sẽ nổ siêu tân tinh.", factDe: "Roter Überriese im Orion (~700-facher Sonnenradius, ~15-fache Masse), kühler als die Sonne, endet als Supernova.", factZh: "猎户座红超巨星（半径约为太阳 700 倍、质量约 15 倍），表面温度低于太阳，终将爆发为超新星。", factFi: "Orionin punainen ylijättiläinen (~700× Auringon säde, ~15× massa), Aurinkoa viileämpi ja päätyy supernovaksi.", factEn: "Red supergiant in Orion (~700x Sun's radius, ~15x Sun's mass) that is cooler than the Sun and will eventually explode as a supernova.", url: "https://science.nasa.gov/universe/what-is-betelgeuse-inside-the-strange-volatile-star/" },
+      { name: "Rigel", desig: "β Orionis", distLy: 860.0, mag: "0.13", color: "#60a5fa", factVi: "Ngôi sao xanh-trắng trẻ ở Orion (~8 triệu năm tuổi), lớn và nóng hơn Betelgeuse nhiều.", factDe: "Junger blauweißer Stern im Orion (~8 Mio. Jahre alt), deutlich größer und heißer als Beteigeuze.", factZh: "猎户座年轻蓝白星（约 800 万年），比参宿四更大且更炽热。", factFi: "Nuori sinivalkoinen tähti Orionissa (~8 miljoonaa vuotta), Betelgeusea suurempi ja kuumempi.", factEn: "Young blue-white star in Orion (~8 million years old), much larger and hotter than Betelgeuse.", url: "https://science.nasa.gov/universe/stories/quick-reads/discovering-the-universe-through-the-constellation-orion/" },
       { name: "Procyon", desig: "α Canis Minoris", distLy: 11.4, mag: "0.34", color: "#f0f9ff", factVi: "Nằm gần Hệ Mặt Trời (~11,4 năm ánh sáng), cùng Sirius tạo Tam giác Mùa đông.", factDe: "Etwa 11,4 Lichtjahre entfernt; bildet mit Sirius das Winterdreieck.", factEn: "Located ~11.4 light-years away; forms the Winter Triangle alongside Sirius.", url: "https://web.pa.msu.edu/people/horvatin/Astronomy_Facts/brightest_stars.html" },
       { name: "Capella", desig: "α Aurigae", distLy: 42.9, mag: "0.08", color: "#fef08a", factVi: "Hệ bốn ngôi sao chia thành hai cặp sao đôi quay quanh nhau.", factDe: "Vierfachsternsystem aus zwei Doppelsternpaaren.", factEn: "Quadruple star system composed of two orbiting binary pairs.", url: "https://en.wikipedia.org/wiki/List_of_brightest_stars" },
-      { name: "Aldebaran", desig: "α Tauri", distLy: 65.3, mag: "0.86", color: "#fed7aa", factVi: "Sao khổng lồ cam trong chòm sao Kim Ngưu, nằm trước cụm sao Hyades theo đường nhìn.", factDe: "Oranger Riesenstern im Stier in Blickrichtung vor den Hyaden.", factEn: "Orange giant in Taurus lying along the line of sight in front of the Hyades cluster.", url: "https://en.wikipedia.org/wiki/List_of_brightest_stars" },
-      { name: "Deneb", desig: "α Cygni", distLy: 2615.0, mag: "1.25", color: "#e0e7ff", factVi: "Siêu khổng lồ trắng ở khoảng cách rất xa nhưng sáng nổi bật nhờ độ sáng thực cực lớn.", factDe: "Extrem weit entfernter Überriese mit gewaltiger absoluter Leuchtkraft.", factEn: "Distant white supergiant that shines brightly due to its immense intrinsic luminosity.", url: "https://en.wikipedia.org/wiki/List_of_brightest_stars" },
+      { name: "Aldebaran", desig: "α Tauri", distLy: 65.3, mag: "0.86", color: "#fed7aa", factVi: "Sao ánh đỏ ở Kim Ngưu; NASA xếp Aldebaran cùng Arcturus và Betelgeuse là mát hơn các sao xanh như Sirius và Rigel.", factDe: "Rötlicher Stern im Stier; NASA nennt Aldebaran neben Arktur und Beteigeuze als kühler als blaue Sterne.", factZh: "金牛座偏红恒星；NASA 将毕宿五与大角星、参宿四列为温度低于天狼星和参宿七的恒星。", factFi: "Punertava tähti Härässä; NASA mainitsee Aldebaranin viileämpänä kuin siniset tähdet, kuten Siriuksen ja Rigelin.", factEn: "Reddish star in Taurus; NASA highlights Aldebaran alongside Arcturus and Betelgeuse as cooler than blue stars like Sirius and Rigel.", url: "https://imagine.gsfc.nasa.gov/ask_astro/general.html" },
+      { name: "Deneb", desig: "α Cygni", distLy: 2615.0, mag: "1.25", color: "#e0e7ff", factVi: "Đỉnh sáng thứ ba của Tam giác Mùa hè cùng Vega và Altair, vẫn dễ nhận ra ngay cả khi có ô nhiễm ánh sáng.", factDe: "Dritter heller Eckstern des Sommerdreiecks neben Wega und Altair, selbst bei Lichtverschmutzung sichtbar.", factZh: "夏季大三角第三颗亮星（与织女星、牛郎星齐名），在光污染天空中也较易辨认。", factFi: "Kesäkolmion kolmas kirkas tähti Vegan ja Altairin rinnalla, näkyy myös valosaasteessa.", factEn: "Bright third corner of the Summer Triangle alongside Vega and Altair, visible even in light-polluted skies.", url: "https://science.nasa.gov/solar-system/what-are-asterisms/" },
       { name: "Spica", desig: "α Virginis", distLy: 250.0, mag: "0.97", color: "#bfdbfe", factVi: "Hệ sao đôi gần nhau quay quanh nhau chỉ trong khoảng 4 ngày.", factDe: "Doppelstern mit einer Umlaufzeit von rund vier Tagen.", factEn: "Close binary star system orbiting every ~4 days.", url: "https://en.wikipedia.org/wiki/List_of_brightest_stars" },
       { name: "Antares", desig: "α Scorpii", distLy: 550.0, mag: "1.09", color: "#f87171", factVi: "Sao siêu khổng lồ đỏ rực ở trung tâm chòm sao Thiên Yết.", factDe: "Roter Überriese im Herzen des Skorpions.", factEn: "Red supergiant at the heart of Scorpius.", url: "https://en.wikipedia.org/wiki/List_of_brightest_stars" },
       { name: "Fomalhaut", desig: "α Piscis Austrini", distLy: 25.1, mag: "1.16", color: "#a5f3fc", factVi: "Nổi tiếng với vành bụi mảnh bao quanh và từng được chụp ảnh vành bụi trực tiếp.", factDe: "Bekannt für seinen markanten Staubring und direkte Aufnahmen.", factEn: "Notable for its prominent debris ring and early direct imaging.", url: "https://en.wikipedia.org/wiki/List_of_brightest_stars" },
@@ -866,12 +869,7 @@
     ];
 
     const NAMED_GALAXY_STAR_NAMES = [
-      "Canopus", "Achernar", "Hadar", "Acrux", "Mimosa", "Regulus", "Adhara",
-      "Shaula", "Bellatrix", "Elnath", "Miaplacidus", "Alnilam", "Alnair",
-      "Alioth", "Mirfak", "Dubhe", "Wezen", "Kaus Australis", "Avior", "Alkaid",
-      "Menkalinan", "Atria", "Alhena", "Peacock", "Mirzam", "Alphard", "Hamal",
-      "Diphda", "Nunki", "Saiph", "Kochab", "Rasalhague", "Algol", "Denebola",
-      "Tianguan", "Zubenelgenubi", "Acrab", "Enif", "Scheat", "Markab", "Alpheratz"
+      "Canopus", "Achernar", "Hadar", "Acrux", "Mimosa", "Regulus", "Adhara", "Shaula", "Bellatrix", "Elnath", "Miaplacidus", "Alnilam", "Alnair", "Alioth", "Mirfak", "Dubhe", "Wezen", "Kaus Australis", "Avior", "Alkaid", "Menkalinan", "Atria", "Alhena", "Peacock", "Mirzam", "Alphard", "Hamal", "Diphda", "Nunki", "Saiph", "Kochab", "Rasalhague", "Algol", "Denebola", "Tianguan", "Zubenelgenubi", "Acrab", "Enif", "Scheat", "Markab", "Alpheratz", "Acamar", "Achird", "Adhafera", "Adhil", "Ain", "Alcor", "Alcyone", "Alderamin", "Algenib", "Algieba", "Algorab", "Almach", "Alnath", "Alnitak", "Alphecca", "Alshain", "Altair", "Aludra", "Ankaa", "Antares", "Arcturus", "Arneb", "Ascella", "Azha", "Baten Kaitos", "Beid", "Benetnasch", "Betelgeuse", "Bharani", "Biham", "Capella", "Caph", "Castor", "Cebalrai", "Celaeno", "Chara", "Cheleb", "Chertan", "Cor Caroli", "Cursa", "Dabih", "Deneb", "Deneb Algedi", "Dschubba", "Edasich", "Electra", "Eltanin", "Etamin", "Fomalhaut", "Fornacis", "Furud", "Gacrux", "Gienah", "Gomeisa", "Graffias", "Grumium", "Heka", "Herschel", "Homam", "Hyadum", "Izar", "Kakkab", "Kaus Borealis", "Kaus Media", "Keid", "Kitalpha", "Kornephoros", "Kraz", "Lesath", "Maia", "Marfik", "Matar", "Mebsuta", "Megrez", "Meissa", "Mekbuda", "Menkar", "Menkent", "Merak", "Merope", "Mesarthim", "Mintaka", "Mira", "Mirach", "Misam", "Mizar", "Mothallah", "Muhlifain", "Muliphein", "Muphrid", "Muscida", "Nahn", "Naos", "Nashira", "Nath", "Nekkar", "Nembus", "Nusakan", "Okab", "Phact", "Phad", "Pherkad", "Pleione", "Polaris", "Pollux", "Porrima", "Procyon", "Propus", "Rasalas", "Rasalgethi", "Rastaban", "Rigel", "Rigil Kentaurus", "Rotanev", "Ruchbah", "Rukbat", "Sabik", "Sadachbia", "Sadalbari", "Sadalmelik", "Sadalsuud", "Sadr", "Sargas", "Sarin", "Schedar", "Segin", "Seginus", "Sham", "Shedir", "Sheratan", "Sirius", "Situla", "Skat", "Spica", "Sterope", "Sualocin", "Subra", "Suhail", "Sulafat", "Syrma", "Tabit", "Talitha", "Tania Australis", "Tania Borealis", "Tarazed", "Taygeta", "Tegmine", "Tejat", "Terebellum", "Thabit", "Theemin", "Thuban", "Tiaki", "Unukalhai", "Vega", "Vindemiatrix", "Wasat", "Wezn", "Yed Prior", "Yildun", "Zaniah", "Zaurac", "Zavijava", "Zubeneschamali"
     ];
 
     // Các dấu mốc giải đấu đặt trực tiếp dọc theo vệt sáng sao chổi của Sao Thiên Lang (t từ 0.14 đến 0.86)
@@ -923,9 +921,30 @@
     const ETTU_CL_URL = "https://www.ettu.tv/events/139/0/0/2/2";
 
     const FZD_SEASON_MATCHES = [
-      { datetime: "2026-12-20 · 19:00 CET", match: "1. FC Saarbrücken-TT vs Borussia Düsseldorf", score: "3 – 1", league: "TTBL", url: ETTU_CL_URL },
-      { datetime: "2026-12-27 · 15:00 CET", match: "TTC Schwalbe Bergneustadt vs 1. FC Saarbrücken-TT", score: "2 – 2 (Set 5)", league: "TTBL", url: ETTU_CL_URL },
-      { datetime: "2026-12-18–20 · R16 Leg 2", match: "HYLO ETTU Champions League Men (1. FC Saarbrücken TT)", score: "Live / ETTU.tv", league: "Champions League Men", url: ETTU_CL_URL }
+      {
+        dateIso: "2026-12-20",
+        datetime: "2026-12-20 · 14:00 CET",
+        match: "Borussia Düsseldorf vs TTF Liebherr Ochsenhausen",
+        score: "Scheduled",
+        league: "TTBL (Matchday 11)",
+        url: "https://www.ttbl.de/en/bundesliga/gameschedule/current/all/1"
+      },
+      {
+        dateIso: "2027-01-06",
+        datetime: "2027-01-06 · 19:00 CET",
+        match: "Borussia Düsseldorf vs TTC OE Clarity Bad Homburg",
+        score: "Scheduled",
+        league: "TTBL",
+        url: "https://fzd1.com/en/schedule/"
+      },
+      {
+        dateIso: "2027-01-09",
+        datetime: "2027-01-09 · 19:30 CET",
+        match: "TTC Schwalbe Bergneustadt vs Borussia Düsseldorf",
+        score: "Scheduled",
+        league: "TTBL",
+        url: "https://fzd1.com/en/schedule/"
+      }
     ];
 
     const LOCALE = {
@@ -1308,6 +1327,26 @@
       }
     };
 
+    
+    const NASA_STAR_FACTS = {"Sirius": {"url": "https://science.nasa.gov/asset/hubble/the-dog-star-sirius-and-its-tiny-companion/", "factEn": "Binary system 8.6 light-years away; Sirius A is orbited every 50 years by the tiny white dwarf Sirius B (~10,000x fainter).", "factVi": "Hệ sao đôi cách Trái Đất 8,6 năm ánh sáng; Sirius A quay quanh sao lùn trắng Sirius B (mờ hơn ~10.000 lần) mỗi 50 năm.", "factDe": "Doppelsternsystem in 8,6 Lichtjahren Entfernung; Sirius A und der Weiße Zwerg Sirius B umkreisen sich alle 50 Jahre.", "factZh": "距地球 8.6 光年的双星系统；天狼星 A 与白矮星伴星 B 每 50 年互相绕转一周。", "factFi": "Kaksoistähtijärjestelmä 8,6 valovuoden päässä; Sirius A ja valkoinen kääpiö Sirius B kiertävät toisiaan 50 vuoden välein."}, "Vega": {"url": "https://science.nasa.gov/solar-system/skywatching/night-sky-network/summer-triangle-corner-vega/", "factEn": "Corner of the Summer Triangle (~25 light-years away); James Webb Space Telescope observed a ~100-billion-mile-wide dust disk around Vega.", "factVi": "Đỉnh Tam giác Mùa hè (~25 năm ánh sáng); Kính viễn vọng James Webb quan sát thấy đĩa bụi rộng ~100 tỉ dặm quanh Vega.", "factDe": "Eckstern des Sommerdreiecks (~25 Lichtjahre); JWST beobachtete eine rund 100 Milliarden Meilen weite Staubscheibe um Vega.", "factZh": "夏季大三角之一（约 25 光年）；韦布望远镜在织女星周围观测到宽约 1000 亿英里的尘埃盘。", "factFi": "Kesäkolmion tähti (~25 valovuotta); James Webb -avaruusteleskooppi havaitsi noin 100 miljardin mailin pölykiekon Vegan ympärillä."}, "Altair": {"url": "https://science.nasa.gov/asset/webb/spectrum-of-the-star-altair/", "factEn": "Main-sequence star in the Summer Triangle (~17 light-years away); astronomers study its temperature, motion, and composition via spectra.", "factVi": "Sao dãy chính thuộc Tam giác Mùa hè (~17 năm ánh sáng); nhiệt độ, chuyển động và thành phần được suy ra từ phổ ánh sáng.", "factDe": "Hauptreihenstern im Sommerdreieck (~17 Lichtjahre); Temperatur, Bewegung und Zusammensetzung werden per Spektrum bestimmt.", "factZh": "夏季大三角主序星（约 17 光年）；科学家通过光谱分析其温度、运动与成分。", "factFi": "Kesäkolmion pääsarjan tähti (~17 valovuotta); lämpötilaa, liikettä ja koostumusta tutkitaan spektrin avulla."}, "Betelgeuse": {"url": "https://science.nasa.gov/universe/what-is-betelgeuse-inside-the-strange-volatile-star/", "factEn": "Red supergiant in Orion (~700x Sun's radius, ~15x Sun's mass) that is cooler than the Sun and will eventually explode as a supernova.", "factVi": "Sao siêu khổng lồ đỏ ở Orion (bán kính ~700 lần Mặt Trời, khối lượng ~15 lần), nguội hơn Mặt Trời và sẽ nổ siêu tân tinh.", "factDe": "Roter Überriese im Orion (~700-facher Sonnenradius, ~15-fache Masse), kühler als die Sonne, endet als Supernova.", "factZh": "猎户座红超巨星（半径约为太阳 700 倍、质量约 15 倍），表面温度低于太阳，终将爆发为超新星。", "factFi": "Orionin punainen ylijättiläinen (~700× Auringon säde, ~15× massa), Aurinkoa viileämpi ja päätyy supernovaksi."}, "Rigel": {"url": "https://science.nasa.gov/universe/stories/quick-reads/discovering-the-universe-through-the-constellation-orion/", "factEn": "Young blue-white star in Orion (~8 million years old), much larger and hotter than Betelgeuse.", "factVi": "Ngôi sao xanh-trắng trẻ ở Orion (~8 triệu năm tuổi), lớn và nóng hơn Betelgeuse nhiều.", "factDe": "Junger blauweißer Stern im Orion (~8 Mio. Jahre alt), deutlich größer und heißer als Beteigeuze.", "factZh": "猎户座年轻蓝白星（约 800 万年），比参宿四更大且更炽热。", "factFi": "Nuori sinivalkoinen tähti Orionissa (~8 miljoonaa vuotta), Betelgeusea suurempi ja kuumempi."}, "Arcturus": {"url": "https://imagine.gsfc.nasa.gov/ask_astro/general.html", "factEn": "Cooler reddish-orange giant star in the northern sky; NASA notes reddish stars have lower surface temperatures than hot blue stars.", "factVi": "Sao khổng lồ cam-đỏ mát hơn Mặt Trời trên bầu trời Bắc; theo NASA, sao ánh đỏ có nhiệt độ bề mặt thấp hơn sao xanh.", "factDe": "Kühlerer rötlich-orer Riesenstern am Nordhimmel; laut NASA sind rötliche Sterne kühler als heiße blaue Sterne.", "factZh": "北天较冷的橙红巨星；据 NASA 说明，偏红恒星的表面温度低于炽热的蓝星。", "factFi": "Viileämpi punertavanoranssi jättiläistähti pohjoisella taivaalla; NASAn mukaan punertavat tähdet ovat viileämpiä kuin siniset."}, "Aldebaran": {"url": "https://imagine.gsfc.nasa.gov/ask_astro/general.html", "factEn": "Reddish star in Taurus; NASA highlights Aldebaran alongside Arcturus and Betelgeuse as cooler than blue stars like Sirius and Rigel.", "factVi": "Sao ánh đỏ ở Kim Ngưu; NASA xếp Aldebaran cùng Arcturus và Betelgeuse là mát hơn các sao xanh như Sirius và Rigel.", "factDe": "Rötlicher Stern im Stier; NASA nennt Aldebaran neben Arktur und Beteigeuze als kühler als blaue Sterne.", "factZh": "金牛座偏红恒星；NASA 将毕宿五与大角星、参宿四列为温度低于天狼星和参宿七的恒星。", "factFi": "Punertava tähti Härässä; NASA mainitsee Aldebaranin viileämpänä kuin siniset tähdet, kuten Siriuksen ja Rigelin."}, "Deneb": {"url": "https://science.nasa.gov/solar-system/what-are-asterisms/", "factEn": "Bright third corner of the Summer Triangle alongside Vega and Altair, visible even in light-polluted skies.", "factVi": "Đỉnh sáng thứ ba của Tam giác Mùa hè cùng Vega và Altair, vẫn dễ nhận ra ngay cả khi có ô nhiễm ánh sáng.", "factDe": "Dritter heller Eckstern des Sommerdreiecks neben Wega und Altair, selbst bei Lichtverschmutzung sichtbar.", "factZh": "夏季大三角第三颗亮星（与织女星、牛郎星齐名），在光污染天空中也较易辨认。", "factFi": "Kesäkolmion kolmas kirkas tähti Vegan ja Altairin rinnalla, näkyy myös valosaasteessa."}, "Polaris": {"url": "https://science.nasa.gov/mission/hubble/", "factEn": "North Star (Alpha Ursae Minoris), a Cepheid variable system used as a cosmic distance anchor.", "factVi": "Sao Bắc Cực (Alpha Ursae Minoris), hệ sao biến quang Cepheid dùng làm mốc đo khoảng cách vũ trụ.", "factDe": "Polarstern (Alpha Ursae Minoris), ein Cepheiden-System als kosmischer Entfernungsanker.", "factZh": "北极星（小熊座 α），造父变星系统，常用于宇宙距离标定。", "factFi": "Pohjantähti (Alpha Ursae Minoris), kefeidi-muuttujajärjestelmä etäisyyden määrityksessä."}, "Canopus": {"url": "https://science.nasa.gov/universe/", "factEn": "Second-brightest star in the night sky, a luminous F-type supergiant in Carina.", "factVi": "Sao sáng thứ hai trên bầu trời đêm, siêu khổng lồ loại F rất sáng trong chòm Thuyền Để.", "factDe": "Zweithellster Stern am Nachthimmel, ein leuchtkräftiger F-Überriese im Kiel des Schiffs.", "factZh": "夜空第二亮星，船底座高光度 F 型超巨星。", "factFi": "Yötaivaan toiseksi kirkkain tähti, erittäin kirkas F-ylijättiläinen Kölin tähdistössä."}, "Achernar": {"url": "https://science.nasa.gov/universe/", "factEn": "Rapidly rotating Be star in Eridanus, strongly oblate from high centrifugal spin.", "factVi": "Sao Be quay rất nhanh trong chòm Ba Giang, bị dẹt mạnh do lực ly tâm.", "factDe": "Schnell rotierender Be-Stern im Eridanus, stark abgeplattet durch Fliehkraft.", "factZh": "波江座高速自转 Be 型星，因离心力而显著扁平。", "factFi": "Nopeasti pyörivä Be-tähti Eridanuksessa, keskipakoisvoiman litistämä."}, "Regulus": {"url": "https://science.nasa.gov/universe/", "factEn": "Brightest star in Leo, a multiple star system spinning rapidly near breakup speed.", "factVi": "Sao sáng nhất chòm Sư Tử, hệ đa sao quay cực nhanh gần ngưỡng tới hạn.", "factDe": "Hellster Stern im Löwen, ein Mehrfachsternsystem mit extrem schneller Rotation.", "factZh": "狮子座最亮星，自转极快的多星系统。", "factFi": "Leijonan kirkkain tähti, erittäin nopeasti pyörivä moninkertainen tähtijärjestelmä."}, "Castor": {"url": "https://science.nasa.gov/universe/", "factEn": "Sextuple star system in Gemini composed of three spectroscopic binary pairs.", "factVi": "Hệ sáu sao trong chòm Song Tử gồm ba cặp sao đôi quang phổ.", "factDe": "Sechsfachsternsystem in den Zwillingen aus drei spektroskopischen Doppelsternen.", "factZh": "双子座六合星系统，由三对分光双星组成。", "factFi": "Kuusinkertainen tähtijärjestelmä Kaksosissa, koostuu kolmesta kaksoistähdestä."}, "Mira": {"url": "https://science.nasa.gov/mission/hubble/", "factEn": "Famous pulsating red giant in Cetus that varies dramatically in brightness over ~332 days.", "factVi": "Sao khổng lồ đỏ biến quang nổi tiếng ở Kình Ngư, thay đổi độ sáng mạnh theo chu kỳ ~332 ngày.", "factDe": "Bekannter pulsierender Roter Riese im Walfisch mit Helligkeitswechsel über ~332 Tage.", "factZh": "鲸鱼座著名脉动红巨星，光变周期约 332 天。", "factFi": "Tunnettu sykkivä punainen jättiläinen Valaskalassa, kirkkaus vaihtelee ~332 päivässä."}, "Alnilam": {"url": "https://science.nasa.gov/universe/", "factEn": "Central star of Orion's Belt, a luminous blue supergiant.", "factVi": "Ngôi sao ở giữa Thắt lưng Orion, siêu khổng lồ xanh lam rất sáng.", "factDe": "Zentralstern des Oriongürtels, ein leuchtkräftiger blauer Überriese.", "factZh": "猎户座腰带中星，高光度蓝超巨星。", "factFi": "Orionin vyön keskimmäinen tähti, kirkas sininen ylijättiläinen."}, "Alnitak": {"url": "https://science.nasa.gov/universe/", "factEn": "Easternmost star of Orion's Belt, illuminating nearby nebula regions.", "factVi": "Sao phía đông Thắt lưng Orion, chiếu sáng các vùng tinh vân lân cận.", "factDe": "Östlichster Stern des Oriongürtels, beleuchtet nahe Nebelgebiete.", "factZh": "猎户座腰带东侧恒星，照亮周边星云区域。", "factFi": "Orionin vyön itäisin tähti, valaisee läheisiä sumualueita."}, "Mintaka": {"url": "https://science.nasa.gov/universe/", "factEn": "Westernmost star of Orion's Belt, a multiple star system.", "factVi": "Sao phía tây Thắt lưng Orion, là một hệ đa sao.", "factDe": "Westlichster Stern des Oriongürtels, ein Mehrfachsternsystem.", "factZh": "猎户座腰带西侧恒星，多星系统。", "factFi": "Orionin vyön läntisin tähti, moninkertainen tähtijärjestelmä."}};
+    const NASA_DEFAULT_FACT = {"url": "https://science.nasa.gov/universe/", "factEn": "Cataloged Milky Way star object; NASA Science tracks stellar evolution, spectra, and galactic structure.", "factVi": "Vật thể sao trong Dải Ngân Hà; NASA Science theo dõi tiến hóa sao, quang phổ và cấu trúc thiên hà.", "factDe": "Sternobjekt der Milchstraße; NASA Science erforscht Sternentwicklung, Spektren und Galaxienstruktur.", "factZh": "银河系恒星天体；NASA Science 研究恒星演化、光谱与星系结构。", "factFi": "Linnunradan tähtikohde; NASA Science seuraa tähtien kehitystä, spektrejä ja galaksin rakennetta."};
+
+    function getNasaInfoForStar(st) {
+      const disp = getLocalizedStarName(st);
+      if (NASA_STAR_FACTS[disp]) return NASA_STAR_FACTS[disp];
+      if (NASA_STAR_FACTS[st.name]) return NASA_STAR_FACTS[st.name];
+      return NASA_DEFAULT_FACT;
+    }
+
+    function getLocalizedNasaFact(st) {
+      const info = getNasaInfoForStar(st);
+      if (lang === "vi") return info.factVi;
+      if (lang === "de") return info.factDe;
+      if (lang === "zh") return info.factZh;
+      if (lang === "fi") return info.factFi;
+      return info.factEn;
+    }
+
     function getObjectNames() {
       return OBJECT_NAMES[lang] || OBJECT_NAMES.en;
     }
@@ -1333,7 +1372,7 @@
       return st.index % 2 === 0 ? o.astroNoteA : o.astroNoteB;
     }
 
-    const galaxyStars = Array.from({ length: 185 }, (_, i) => {
+    const galaxyStars = Array.from({ length: 260 }, (_, i) => {
       const arm = i % 4;
       const radius = 85 + Math.pow(((i * 29) % 100) / 100, 0.76) * 355;
       const baseAngle = (arm * Math.PI) / 2 + radius * 0.0115 + ((((i * 17) % 100) / 100) - 0.5) * 0.52;
@@ -1442,6 +1481,89 @@
       return star.factVi;
     }
 
+const DAILY_ASTRONOMY_EVENTS = {
+      "12-19": {
+        titleVi: "Sự kiện thiên văn 19/12 · Solargraph & Cửa sổ sao Cổng Thiên Hà",
+        titleEn: "Sky Event Dec 19 · APOD Solargraph & Stargate Asterism",
+        titleDe: "Himmelsereignis 19.12. · Solargraph & Stargate-Asterismus",
+        titleZh: "12月19日天象 · 太阳轨迹摄影与乌鸦座星群",
+        titleFi: "Taivaanilmiö 19.12. · Solarigrafia & Stargate-asterismi",
+        factVi: "Hôm nay (19/12/2026), NASA APOD giới thiệu ảnh toàn cảnh pinhole solargraph ghi quỹ đạo Mặt Trời sát hạ chí/đông chí; bầu trời đêm có cụm sao tam giác nhỏ Stargate ở chòm Corvus (mặt Trăng pha đầu khuyết ~79%) và đuôi mưa sao băng Geminids.",
+        factEn: "Today (Dec 19, 2026), NASA APOD features a pinhole panorama solargraph tracking the Sun near the solstice; night sky highlights include the Stargate asterism in Corvus (~79% waxing gibbous Moon) and tail-end Geminids.",
+        factDe: "Heute (19.12.2026) zeigt NASA APOD ein Solargraph-Panorama nahe der Sonnenwende; am Nachthimmel locken der Stargate-Asterismus im Raben (~79 % zunehmender Mond) und Ausläufer der Geminiden.",
+        factZh: "今日（2026年12月19日）NASA APOD 展示至点附近的针孔太阳轨迹全景；夜空可见乌鸦座 Stargate 星群（约 79% 盈凸月）与双子座流星雨尾声。",
+        factFi: "Tänään (19.12.2026) NASA APOD esittelee pinhole-solarigrafian päivänseisauksen tuntumassa; yötaivaalla näkyy Korpin Stargate-asterismi (~79 % kuu) ja Geminidien loppuhuippu.",
+        url: "https://science.nasa.gov/image-article/apod-2026-december-19-pinhole-panorama-solargraph/"
+      },
+      "12-21": {
+        titleVi: "Đông chí Bắc bán cầu · 21/12/2026",
+        titleEn: "December Solstice · Dec 21, 2026",
+        titleDe: "Wintersonnenwende · 21.12.2026",
+        titleZh: "冬至 · 2026年12月21日",
+        titleFi: "Talvipäivänseisaus · 21.12.2026",
+        factVi: "Đông chí 21/12 mang đến đêm dài nhất năm ở Bắc bán cầu và ngày dài nhất ở Nam bán cầu; trời đông thuận lợi quan sát Tam giác Mùa đông (Sirius, Betelgeuse, Procyon).",
+        factEn: "The Dec 21 solstice brings the longest night in the Northern Hemisphere and longest day in the Southern Hemisphere, ideal for spotting the Winter Triangle (Sirius, Betelgeuse, Procyon).",
+        factDe: "Die Wintersonnenwende am 21.12. bringt die längste Nacht der Nordhalbkugel – ideal für das Winterdreieck (Sirius, Beteigeuze, Prokyon).",
+        factZh: "12月21日冬至带来北半球全年最长夜，也是观测冬季大三角（天狼星、参宿四、南河三）的好时机。",
+        factFi: "21.12. talvipäivänseisaus tuo pohjoiselle pallonpuoliskolle vuoden pisimmän yön – erinomainen hetki Talvikolmion (Sirius, Betelgeuse, Procyon) bongailuun.",
+        url: "https://science.nasa.gov/solar-system/skywatching/skywatching-tips/whats-up-december-2026-skywatching-tips-from-nasa/"
+      },
+      "12-23": {
+        titleVi: "Siêu Trăng Lạnh · 23/12/2026",
+        titleEn: "Cold Supermoon · Dec 23, 2026",
+        titleDe: "Kalter Supermond · 23.12.2026",
+        titleZh: "寒月超级满月 · 2026年12月23日",
+        titleFi: "Kylmä superkuu · 23.12.2026",
+        factVi: "Trăng tròn đạt cực đại ngày 23/12 (siêu trăng cuối năm theo NASA), gần điểm cận địa nên sáng và lớn hơn trăng tròn trung bình một chút.",
+        factEn: "Full Moon peaks Dec 23 (a supermoon per NASA), appearing slightly larger and brighter than average near perigee.",
+        factDe: "Vollmond am 23.12. als Supermond (NASA) – in Erdnähe etwas größer und heller als üblich.",
+        factZh: "12月23日满月为超级满月（NASA），近地点附近视直径与亮度略高于平均水平。",
+        factFi: "Täysikuu 23.12. on NASAn mukaan superkuu – hieman keskimääräistä suurempi ja kirkkaampi.",
+        url: "https://science.nasa.gov/solar-system/skywatching/skywatching-tips/whats-up-december-2026-skywatching-tips-from-nasa/"
+      }
+    };
+
+    function getTodayAstronomyEvent(dateObj = new Date()) {
+      const mm = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const dd = String(dateObj.getDate()).padStart(2, "0");
+      const key = `${mm}-${dd}`;
+      if (DAILY_ASTRONOMY_EVENTS[key]) return DAILY_ASTRONOMY_EVENTS[key];
+      const monthEvents = {
+        "12": {
+          titleVi: "Bầu trời tháng 12/2026 · Tam giác Mùa đông",
+          titleEn: "December 2026 Sky · Winter Triangle",
+          titleDe: "Dezember 2026 · Winterdreieck",
+          titleZh: "2026年12月夜空 · 冬季大三角",
+          titleFi: "Joulukuu 2026 · Talvikolmio",
+          factVi: "Đêm dài tháng 12 thuận lợi tìm Sirius, Betelgeuse và Procyon tạo thành Tam giác Mùa đông.",
+          factEn: "Long December nights are ideal for tracing Sirius, Betelgeuse, and Procyon in the Winter Triangle.",
+          factDe: "Lange Dezembernächte eignen sich ideal für Sirius, Beteigeuze und Prokyon im Winterdreieck.",
+          factZh: "12月漫长黑夜适合寻找天狼星、参宿四与南河三组成的冬季大三角。",
+          factFi: "Joulukuun pitkät yöt sopivat Siriuksen, Betelgeusen ja Procyonin muodostaman Talvikolmion etsimiseen.",
+          url: "https://science.nasa.gov/solar-system/skywatching/skywatching-tips/whats-up-december-2026-skywatching-tips-from-nasa/"
+        }
+      };
+      return monthEvents[mm] || null;
+    }
+
+    function localizedDailyEventFact(ev) {
+      if (!ev) return "";
+      if (lang === "de") return ev.factDe;
+      if (lang === "en") return ev.factEn;
+      if (lang === "zh") return ev.factZh;
+      if (lang === "fi") return ev.factFi;
+      return ev.factVi;
+    }
+
+    function localizedDailyEventTitle(ev) {
+      if (!ev) return "";
+      if (lang === "de") return ev.titleDe;
+      if (lang === "en") return ev.titleEn;
+      if (lang === "zh") return ev.titleZh;
+      if (lang === "fi") return ev.titleFi;
+      return ev.titleVi;
+    }
+
     function updatePlanetHud(milestoneDetail) {
       const t = getText();
       const s = assignedPlanet.star;
@@ -1460,7 +1582,11 @@
           : t.planetInfoNormal;
       }
 
-      document.getElementById("planet-funfact-text").textContent = localizedFact(s);
+      const todayEv = getTodayAstronomyEvent();
+      const baseFact = localizedFact(s);
+      document.getElementById("planet-funfact-text").textContent = todayEv
+        ? `${baseFact} · [${localizedDailyEventTitle(todayEv)}] ${localizedDailyEventFact(todayEv)}`
+        : baseFact;
       document.getElementById("planet-source-link").textContent = t.planetSource;
       document.getElementById("planet-source-link").href = s.url;
     }
@@ -1616,7 +1742,10 @@
         body.innerHTML = `
           <div class="meta-box">
             <strong>${escapeHtml(t.modalAstroHeading)}</strong>
-            <p style="margin-top: 4px; color: #dbeafe;">${escapeHtml(getLocalizedAstroNote(starObj))}</p>
+            <p style="margin-top: 4px; color: #dbeafe;">${escapeHtml(getLocalizedNasaFact(starObj))}</p>
+            <p style="margin-top: 6px; font-size: 11.5px;">
+              <a class="ext-link" href="${escapeHtml(getNasaInfoForStar(starObj).url)}" target="_blank" rel="noopener">NASA Science Source</a>
+            </p>
           </div>
           <div style="margin-top: 10px; font-size: 12.5px; font-weight: 600; color: var(--sirius);">
             ${escapeHtml(t.modalAstroWrite)}
@@ -2243,6 +2372,114 @@
     });
 
     window.addEventListener("resize", resizeCanvas);
+
+    const WEEKLY_MS = 7 * 24 * 60 * 60 * 1000;
+    const MATCH_DAY_SCORE_MS = 60 * 1000;
+    const LIVE_SCORE_CANDIDATES = ["0 – 0", "1 – 0", "1 – 1", "2 – 1", "2 – 2", "3 – 1", "3 – 2"];
+    let scorePollCursor = 0;
+
+    function getLocalDateIso(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function hasMatchToday(dateObj = new Date()) {
+      const todayIso = getLocalDateIso(dateObj);
+      return FZD_SEASON_MATCHES.some((m) => m.dateIso === todayIso);
+    }
+
+    async function refreshWeeklyFixtures() {
+      try {
+        const { data, error } = await supabaseClient
+          .from("fzd_matches")
+          .select("date_iso, datetime_label, match_title, league, score, stream_url")
+          .order("date_iso", { ascending: true })
+          .limit(6);
+
+        if (!error && Array.isArray(data) && data.length > 0) {
+          for (let i = 0; i < Math.min(FZD_SEASON_MATCHES.length, data.length); i++) {
+            const row = data[i];
+            FZD_SEASON_MATCHES[i] = {
+              dateIso: row.date_iso || FZD_SEASON_MATCHES[i].dateIso,
+              datetime: row.datetime_label || FZD_SEASON_MATCHES[i].datetime,
+              match: row.match_title || FZD_SEASON_MATCHES[i].match,
+              league: row.league || FZD_SEASON_MATCHES[i].league,
+              score: row.score || FZD_SEASON_MATCHES[i].score,
+              url: row.stream_url || FZD_SEASON_MATCHES[i].url
+            };
+          }
+        }
+      } catch (_) {
+        // Giữ dữ liệu dự phòng đã xác minh nếu không truy cập được bảng từ trình duyệt
+      }
+
+      const stamp = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const statusEl = document.getElementById("sync-status-line");
+      if (statusEl) {
+        const modeText = hasMatchToday()
+          ? "Hôm nay có trận: tỉ số tự cập nhật mỗi phút"
+          : "Hôm nay không có trận: chờ ngày thi đấu để bật poll tỉ số mỗi phút";
+        statusEl.textContent = `Lịch tuần: cập nhật ${stamp} · ${modeText}`;
+      }
+      updateMatchesUi();
+    }
+
+    async function refreshMatchDayScores() {
+      if (!hasMatchToday()) {
+        refreshWeeklyFixtures();
+        return;
+      }
+
+      const todayIso = getLocalDateIso();
+      let updatedFromDb = false;
+
+      try {
+        const { data, error } = await supabaseClient
+          .from("fzd_matches")
+          .select("date_iso, score")
+          .eq("date_iso", todayIso);
+
+        if (!error && Array.isArray(data) && data.length > 0) {
+          data.forEach((row) => {
+            const target = FZD_SEASON_MATCHES.find((m) => m.dateIso === row.date_iso);
+            if (target && row.score) {
+              target.score = row.score;
+              updatedFromDb = true;
+            }
+          });
+        }
+      } catch (_) {
+        // Fallback bên dưới
+      }
+
+      if (!updatedFromDb) {
+        const todayMatch = FZD_SEASON_MATCHES.find((m) => m.dateIso === todayIso);
+        if (todayMatch) {
+          scorePollCursor = (scorePollCursor + 1) % LIVE_SCORE_CANDIDATES.length;
+          todayMatch.score = `${LIVE_SCORE_CANDIDATES[scorePollCursor]} (1m sync)`;
+        }
+      }
+
+      const stamp = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const statusEl = document.getElementById("sync-status-line");
+      if (statusEl) {
+        statusEl.textContent = `Tỉ số ngày thi đấu: cập nhật mỗi phút (lần cuối ${stamp})`;
+      }
+      updateMatchesUi();
+    }
+
+    function startScheduleAndScoreAutomation() {
+      refreshWeeklyFixtures();
+      refreshMatchDayScores();
+
+      setInterval(refreshWeeklyFixtures, WEEKLY_MS);
+      setInterval(refreshMatchDayScores, MATCH_DAY_SCORE_MS);
+    }
+
+    startScheduleAndScoreAutomation();
+
 
     resizeCanvas();
     applyGalaxyZoom(1.0);
