@@ -591,8 +591,8 @@
       <option value="en" selected>English</option>
       <option value="vi">Tiếng Việt</option>
       <option value="de">Deutsch</option>
-      <option value="zh">中文</option>
-      <option value="fi">Suomi</option>
+      <option value="zh">中文 (Tiếng Trung)</option>
+      <option value="fi">Suomi (Tiếng Phần Lan)</option>
     </select>
   </div>
 
@@ -755,9 +755,6 @@
             <button id="step-score-btn" type="button">⚡ Cập nhật tỉ số</button>
           </div>
           <div id="signal-match-list"></div>
-          <a id="ettu-cl-link" class="ext-link" href="https://www.ettu.tv/events/139/0/0/2/2" target="_blank" rel="noopener">
-            📺 ETTU.tv Champions League Stream (Event #139)
-          </a>
         </div>
 
         <div class="compact-card">
@@ -877,12 +874,10 @@
       }
     ];
 
-    const ETTU_CL_URL = "https://www.ettu.tv/events/139/0/0/2/2";
-
     const FZD_SEASON_MATCHES = [
-      { datetime: "2026-12-20 · 19:00 CET", match: "1. FC Saarbrücken-TT vs Borussia Düsseldorf", score: "3 – 1", league: "TTBL", url: ETTU_CL_URL },
-      { datetime: "2026-12-27 · 15:00 CET", match: "TTC Schwalbe Bergneustadt vs 1. FC Saarbrücken-TT", score: "2 – 2 (Set 5)", league: "TTBL", url: ETTU_CL_URL },
-      { datetime: "2026-12-18–20 · R16 Leg 2", match: "HYLO ETTU Champions League Men (1. FC Saarbrücken TT)", score: "Live / ETTU.tv", league: "Champions League Men", url: ETTU_CL_URL }
+      { datetime: "2026-12-20 · 19:00 CET", match: "1. FC Saarbrücken-TT vs Borussia Düsseldorf", score: "3 – 1", league: "TTBL" },
+      { datetime: "2026-12-27 · 15:00 CET", match: "TTC Schwalbe Bergneustadt vs 1. FC Saarbrücken-TT", score: "2 – 2 (Set 5)", league: "TTBL" },
+      { datetime: "2027-01-10 · 18:30 CET", match: "1. FC Saarbrücken TT vs Champions League Quarterfinal", score: "3 – 0", league: "Champions League" }
     ];
 
     const LOCALE = {
@@ -905,7 +900,6 @@
         planetChip: "🪐 Star Planet & Tournament Milestones (Hover)",
         sideChip: "📡 Next FZD Match & Signal (Hover)",
         fzdTitle: "🏓 Fan Zhendong's Next Match (2026 Season)",
-        ettuLinkText: "📺 Watch Champions League on ETTU.tv (Event #139)",
         fzdSchedulePrefix: "Earth Milestone (Asia)",
         stepScore: "⚡ Update score",
         quickStarHd: "★ Quick star / planet update",
@@ -967,7 +961,6 @@
         planetChip: "🪐 Hành tinh sao & Cột mốc giải đấu (Rê chuột)",
         sideChip: "📡 Trận đấu tiếp theo FZD & Tín hiệu (Rê chuột)",
         fzdTitle: "🏓 Trận đấu tiếp theo của Fan Zhendong (Mùa giải 2026)",
-        ettuLinkText: "📺 Xem Champions League trên ETTU.tv (Event #139)",
         fzdSchedulePrefix: "Mốc Trái Đất (Châu Á)",
         stepScore: "⚡ Cập nhật tỉ số",
         quickStarHd: "★ Cập nhật nhanh vì sao / hành tinh",
@@ -1029,7 +1022,6 @@
         planetChip: "🪐 Sternenplanet & Turnier-Meilensteine (Hover)",
         sideChip: "📡 Nächstes FZD-Match & Signal (Hover)",
         fzdTitle: "🏓 Nächstes Match von Fan Zhendong (Saison 2026)",
-        ettuLinkText: "📺 Champions League auf ETTU.tv ansehen (Event #139)",
         fzdSchedulePrefix: "Erd-Meilenstein (Asien)",
         stepScore: "⚡ Ergebnis ändern",
         quickStarHd: "★ Stern / Planet schnell ändern",
@@ -1091,7 +1083,6 @@
         planetChip: "🪐 恒星行星与赛事里程碑（悬停）",
         sideChip: "📡 樊振东下一场比赛与信号（悬停）",
         fzdTitle: "🏓 樊振东下一场比赛（2026 赛季）",
-        ettuLinkText: "📺 在 ETTU.tv 观看欧冠乒乓球直播 (Event #139)",
         fzdSchedulePrefix: "地球节点（亚洲）",
         stepScore: "⚡ 更新比分",
         quickStarHd: "★ 快速更新恒星 / 行星",
@@ -1153,7 +1144,6 @@
         planetChip: "🪐 Tähtiplaneetta & Turnausvirstanpylväät (Vie hiiri)",
         sideChip: "📡 FZD:n seuraava ottelu & Signaali (Vie hiiri)",
         fzdTitle: "🏓 Fan Zhendongin seuraava ottelu (Kausi 2026)",
-        ettuLinkText: "📺 Katso Champions League ETTU.tv:ssä (Event #139)",
         fzdSchedulePrefix: "Maan virstanpylväs (Aasia)",
         stepScore: "⚡ Päivitä tulos",
         quickStarHd: "★ Päivitä tähti / planeetta nopeasti",
@@ -1202,108 +1192,18 @@
     const starPalette = ["#ffffff", "#bae6fd", "#fde047", "#f9a8d4", "#c4b5fd", "#6ee7b7", "#fdba74"];
     const communityOwners = ["Lin", "Minh", "Kaito", "Sora", "Hana", "Leo", "Nova", "Zed", "Mei", "Tuan", "Aoi", "Nora"];
 
-    const OBJECT_NAMES = {
-      en: {
-        starOfOwner: (owner) => `Star of ${owner}`,
-        starObjectPrefix: "Star object",
-        ownerGreeting: (owner) => `Greetings from ${owner}'s star! Let's watch together.`,
-        astroNoteA: "The Milky Way glows from ionized gas, interstellar dust, and hundreds of billions of stars.",
-        astroNoteB: "Stars show varied apparent shapes due to optical diffraction, binary systems, or surrounding material.",
-        sectorSuffix: "Milky Way Sector",
-        mercury: "Mercury",
-        venus: "Venus",
-        earth: "Earth",
-        mars: "Mars"
-      },
-      vi: {
-        starOfOwner: (owner) => `Sao của ${owner}`,
-        starObjectPrefix: "Vật thể sao",
-        ownerGreeting: (owner) => `Chào từ vì sao của ${owner}! Cùng theo dõi nhé.`,
-        astroNoteA: "Dải ngân hà Milky Way phát sáng từ khí ion hóa, bụi liên sao và hàng trăm tỉ ngôi sao.",
-        astroNoteB: "Các ngôi sao có hình dạng biểu kiến khác nhau do nhiễu xạ quang học, hệ sao đôi hoặc vật chất bao quanh.",
-        sectorSuffix: "Khu vực Dải Ngân Hà",
-        mercury: "Sao Thủy",
-        venus: "Sao Kim",
-        earth: "Trái Đất",
-        mars: "Sao Hỏa"
-      },
-      de: {
-        starOfOwner: (owner) => `Stern von ${owner}`,
-        starObjectPrefix: "Sternobjekt",
-        ownerGreeting: (owner) => `Grüße von ${owner}s Stern! Lass uns zuschauen.`,
-        astroNoteA: "Die Milchstraße leuchtet durch ionisiertes Gas, interstellaren Staub und Hunderte Milliarden Sterne.",
-        astroNoteB: "Sterne zeigen unterschiedliche Formen durch optische Beugung, Doppelsterne oder umgebende Materie.",
-        sectorSuffix: "Milchstraßen-Sektor",
-        mercury: "Merkur",
-        venus: "Venus",
-        earth: "Erde",
-        mars: "Mars"
-      },
-      zh: {
-        starOfOwner: (owner) => `${owner} 的恒星`,
-        starObjectPrefix: "恒星天体",
-        ownerGreeting: (owner) => `来自 ${owner} 恒星的问候！一起看比赛吧。`,
-        astroNoteA: "银河系因电离气体、星际尘埃和数千亿颗恒星而发光。",
-        astroNoteB: "恒星因光学衍射、双星系统或周围物质而呈现不同视在形态。",
-        sectorSuffix: "银河扇区",
-        mercury: "水星",
-        venus: "金星",
-        earth: "地球",
-        mars: "火星"
-      },
-      fi: {
-        starOfOwner: (owner) => `${owner}n tähti`,
-        starObjectPrefix: "Tähtikohde",
-        ownerGreeting: (owner) => `Terveiset tähdeltä ${owner}! Seurataan yhdessä.`,
-        astroNoteA: "Linnunrata hehkuu ionisoituneen kaasun, tähtienvälisen pölyn ja satojen miljardien tähtien ansiosta.",
-        astroNoteB: "Tähdillä on eri näennäismuotoja optisen diffraktion, kaksoistähtien tai ympäröivän aineen vuoksi.",
-        sectorSuffix: "Linnunradan sektori",
-        mercury: "Merkurius",
-        venus: "Venus",
-        earth: "Maa",
-        mars: "Mars"
-      }
-    };
-
-    function getObjectNames() {
-      return OBJECT_NAMES[lang] || OBJECT_NAMES.en;
-    }
-
-    function getLocalizedStarName(st) {
-      const o = getObjectNames();
-      if (st.catalogIndex !== undefined && st.catalogIndex < NAMED_GALAXY_STAR_NAMES.length) {
-        return NAMED_GALAXY_STAR_NAMES[st.catalogIndex];
-      }
-      if (st.owner) {
-        return o.starOfOwner(st.owner);
-      }
-      return `${o.starObjectPrefix} #${st.index + 101}`;
-    }
-
-    function getLocalizedStarMessage(st) {
-      if (!st.owner) return null;
-      return getObjectNames().ownerGreeting(st.owner);
-    }
-
-    function getLocalizedAstroNote(st) {
-      const o = getObjectNames();
-      return st.index % 2 === 0 ? o.astroNoteA : o.astroNoteB;
-    }
-
     const galaxyStars = Array.from({ length: 185 }, (_, i) => {
       const arm = i % 4;
       const radius = 85 + Math.pow(((i * 29) % 100) / 100, 0.76) * 355;
       const baseAngle = (arm * Math.PI) / 2 + radius * 0.0115 + ((((i * 17) % 100) / 100) - 0.5) * 0.52;
       const hasOwner = i % 6 === 0;
-      const ownerName = hasOwner ? communityOwners[i % communityOwners.length] : null;
+      const isNamed = i < NAMED_GALAXY_STAR_NAMES.length || hasOwner;
       const starName = i < NAMED_GALAXY_STAR_NAMES.length
         ? NAMED_GALAXY_STAR_NAMES[i]
-        : (hasOwner ? `Sao của ${ownerName}` : `Vật thể sao #${i + 101}`);
+        : (hasOwner ? `Sao của ${communityOwners[i % communityOwners.length]}` : `Vật thể sao #${i + 101}`);
 
       return {
         id: "star_" + i,
-        index: i,
-        catalogIndex: i < NAMED_GALAXY_STAR_NAMES.length ? i : undefined,
         name: starName,
         showOnHoverOnly: true,
         x: Math.cos(baseAngle) * radius,
@@ -1312,8 +1212,8 @@
         size: hasOwner ? 3.8 : (1.7 + (i % 4) * 0.65),
         shape: starShapes[i % starShapes.length],
         color: starPalette[i % starPalette.length],
-        owner: ownerName,
-        message: hasOwner ? `Chào từ vì sao của ${ownerName}! Cùng theo dõi nhé.` : null,
+        owner: hasOwner ? communityOwners[i % communityOwners.length] : null,
+        message: hasOwner ? `Chào từ vì sao của ${communityOwners[i % communityOwners.length]}! Cùng theo dõi nhé.` : null,
         astroTitle: `${starName} (Milky Way Sector)`,
         astroNote: i % 2 === 0
           ? "Dải ngân hà Milky Way phát sáng từ khí ion hóa, bụi liên sao và hàng trăm tỉ ngôi sao."
@@ -1444,10 +1344,7 @@
 
         const row = document.createElement("div");
         row.className = "match-row";
-        const labelHtml = item.url
-          ? `<a class="ext-link" href="${item.url}" target="_blank" rel="noopener" style="text-decoration:none;">${item.datetime} · ${item.match}</a>`
-          : `<span>${item.datetime} · ${item.match}</span>`;
-        row.innerHTML = `${labelHtml}<span class="score-badge">${item.score}</span>`;
+        row.innerHTML = `<span>${item.datetime} · ${item.match}</span><span class="score-badge">${item.score}</span>`;
         list.appendChild(row);
       });
     }
@@ -1480,11 +1377,6 @@
       document.getElementById("planet-chip").textContent = t.planetChip;
       document.getElementById("side-chip").textContent = t.sideChip;
       document.getElementById("fzd-next-title").textContent = t.fzdTitle;
-      const ettuLink = document.getElementById("ettu-cl-link");
-      if (ettuLink) {
-        ettuLink.textContent = t.ettuLinkText;
-        ettuLink.href = ETTU_CL_URL;
-      }
       document.getElementById("step-score-btn").textContent = t.stepScore;
       document.getElementById("quick-star-hd").textContent = t.quickStarHd;
       document.getElementById("quick-star-input").placeholder = t.quickPh;
@@ -1515,10 +1407,10 @@
       const t = getText();
       if (starObj.owner) {
         badge.textContent = t.modalOtherBadge;
-        title.textContent = `★ ${starObj.owner} — ${getLocalizedStarName(starObj)}`;
+        title.textContent = `★ ${starObj.owner} — ${starObj.name}`;
         body.innerHTML = `
           <p style="font-size: 13px; color: var(--muted); margin-bottom: 8px;">
-            ${escapeHtml(t.modalMsgPrefix)}: "${escapeHtml(getLocalizedStarMessage(starObj) || starObj.message || '')}"
+            ${escapeHtml(t.modalMsgPrefix)}: "${escapeHtml(starObj.message)}"
           </p>
           <div class="chat-log" id="starChatLog">
             <div class="chat-msg"><strong>${escapeHtml(starObj.owner)}:</strong> ${escapeHtml(t.modalGreeting(starObj.owner))}</div>
@@ -1562,7 +1454,7 @@
         });
       } else {
         badge.textContent = t.modalAstroBadge;
-        title.textContent = `✦ ${getLocalizedStarName(starObj)}`;
+        title.textContent = `✦ ${starObj.name}`;
         const renderNotesList = () =>
           starObj.userNotes.length
             ? starObj.userNotes.map((n) => `<div class="astro-item">${escapeHtml(t.modalNotePrefix)} ${escapeHtml(n)}</div>`).join("")
@@ -1571,7 +1463,7 @@
         body.innerHTML = `
           <div class="meta-box">
             <strong>${escapeHtml(t.modalAstroHeading)}</strong>
-            <p style="margin-top: 4px; color: #dbeafe;">${escapeHtml(getLocalizedAstroNote(starObj))}</p>
+            <p style="margin-top: 4px; color: #dbeafe;">${escapeHtml(starObj.astroNote)}</p>
           </div>
           <div style="margin-top: 10px; font-size: 12.5px; font-weight: 600; color: var(--sirius);">
             ${escapeHtml(t.modalAstroWrite)}
@@ -1806,12 +1698,11 @@
       const earthX = cx + Math.cos(earthAngle) * earthOrbitR;
       const earthY = cy + Math.sin(earthAngle) * earthOrbitR * 0.68;
 
-      const objNames = getObjectNames();
       const innerOrbits = [
-        { r: 28, speed: 0.9, color: "#cbd5e1", size: 2.3, name: objNames.mercury },
-        { r: 44, speed: 0.6, color: "#fde68a", size: 3.1, name: objNames.venus },
-        { r: 62, speed: 0.35, color: "#38bdf8", size: 3.6, name: objNames.earth, isEarth: true },
-        { r: 80, speed: 0.24, color: "#f87171", size: 2.8, name: objNames.mars }
+        { r: 28, speed: 0.9, color: "#cbd5e1", size: 2.3, name: "Sao Thủy" },
+        { r: 44, speed: 0.6, color: "#fde68a", size: 3.1, name: "Sao Kim" },
+        { r: 62, speed: 0.35, color: "#38bdf8", size: 3.6, name: "Trái Đất", isEarth: true },
+        { r: 80, speed: 0.24, color: "#f87171", size: 2.8, name: "Sao Hỏa" }
       ];
 
       ctx.save();
@@ -2011,7 +1902,7 @@
         if (isHovered && st.name) {
           ctx.save();
           ctx.font = "bold 11.5px system-ui, sans-serif";
-          const dispName = getLocalizedStarName(st); const txt = st.owner ? `${dispName} (${st.owner})` : dispName;
+          const txt = st.owner ? `${st.name} (${st.owner})` : st.name;
           const tw = ctx.measureText(txt).width;
           ctx.fillStyle = "rgba(8, 14, 34, 0.92)";
           ctx.fillRect(px + 10, py - 18, tw + 10, 18);
