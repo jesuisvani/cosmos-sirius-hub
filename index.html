@@ -2068,71 +2068,107 @@ const DAILY_ASTRONOMY_EVENTS = {
       ctx.restore();
     }
 
-    // Thể hiện rõ Trái Đất nằm trong Hệ Mặt Trời (đặc biệt nổi bật khi chế độ Trái Đất · Châu Á bật)
+    // Thể hiện Hệ Mặt Trời đúng thiên văn: chỉ vẽ khi chưa quy tụ về Trái Đất;
+    // khi quy tụ về Trái Đất (syzygyBlend cao), không có hành tinh nào quay quanh Trái Đất, chỉ có Mặt Trăng.
     function drawSolarSystemContext(cx, cy, timeSec) {
-      const solarAlpha = 0.25 + 0.75 * syzygyBlend;
-      const earthOrbitR = 62;
-      const earthAngle = timeSec * 0.35 - 0.65;
-      const earthX = cx + Math.cos(earthAngle) * earthOrbitR;
-      const earthY = cy + Math.sin(earthAngle) * earthOrbitR * 0.68;
-
       const objNames = getObjectNames();
-      const innerOrbits = [
-        { r: 28, speed: 0.9, color: "#cbd5e1", size: 2.3, name: objNames.mercury },
-        { r: 44, speed: 0.6, color: "#fde68a", size: 3.1, name: objNames.venus },
-        { r: 62, speed: 0.35, color: "#38bdf8", size: 3.6, name: objNames.earth, isEarth: true },
-        { r: 80, speed: 0.24, color: "#f87171", size: 2.8, name: objNames.mars }
-      ];
 
-      ctx.save();
-      ctx.globalAlpha = solarAlpha;
+      if (syzygyBlend < 0.99) {
+        const solarAlpha = (1 - syzygyBlend) * 0.45;
+        const earthOrbitR = 62;
+        const earthAngle = timeSec * 0.35 - 0.65;
+        const innerOrbits = [
+          { r: 28, speed: 0.9, color: "#cbd5e1", size: 2.3, name: objNames.mercury },
+          { r: 44, speed: 0.6, color: "#fde68a", size: 3.1, name: objNames.venus },
+          { r: 62, speed: 0.35, color: "#38bdf8", size: 3.6, name: objNames.earth, isEarth: true },
+          { r: 80, speed: 0.24, color: "#f87171", size: 2.8, name: objNames.mars }
+        ];
 
-      // Mặt Trời ở trung tâm Hệ Mặt Trời
-      const sunGlow = ctx.createRadialGradient(cx, cy, 2, cx, cy, 22);
-      sunGlow.addColorStop(0, "#fffbeb");
-      sunGlow.addColorStop(0.45, "#fbbf24");
-      sunGlow.addColorStop(1, "rgba(251, 191, 36, 0)");
-      ctx.fillStyle = sunGlow;
-      ctx.beginPath();
-      ctx.arc(cx, cy, 22, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#fde047";
-      ctx.beginPath();
-      ctx.arc(cx, cy, 7.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Các quỹ đạo hành tinh trong Hệ Mặt Trời (quỹ đạo Trái Đất sáng nổi bật)
-      innerOrbits.forEach((orb) => {
         ctx.save();
-        ctx.strokeStyle = orb.isEarth
-          ? "rgba(56, 189, 248, 0.55)"
-          : "rgba(148, 163, 184, 0.22)";
-        ctx.lineWidth = orb.isEarth ? 1.3 : 0.85;
-        ctx.setLineDash(orb.isEarth ? [] : [3, 4]);
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, orb.r, orb.r * 0.68, 0, 0, Math.PI * 2);
-        ctx.stroke();
+        ctx.globalAlpha = solarAlpha;
 
-        const ang = orb.isEarth ? earthAngle : (timeSec * orb.speed + orb.r);
-        const px = cx + Math.cos(ang) * orb.r;
-        const py = cy + Math.sin(ang) * orb.r * 0.68;
-
-        ctx.setLineDash([]);
-        ctx.fillStyle = orb.color;
+        // Mặt Trời ở trung tâm Hệ Mặt Trời (chỉ ở chế độ ngân hà thường)
+        const sunGlow = ctx.createRadialGradient(cx, cy, 2, cx, cy, 22);
+        sunGlow.addColorStop(0, "#fffbeb");
+        sunGlow.addColorStop(0.45, "#fbbf24");
+        sunGlow.addColorStop(1, "rgba(251, 191, 36, 0)");
+        ctx.fillStyle = sunGlow;
         ctx.beginPath();
-        ctx.arc(px, py, orb.size, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 22, 0, Math.PI * 2);
         ctx.fill();
 
-        if (orb.isEarth && syzygyBlend > 0.35) {
-          ctx.font = "bold 10.5px system-ui, sans-serif";
-          ctx.fillStyle = "#7dd3fc";
-          ctx.fillText(getText().solarEarthLabel, px + 8, py - 6);
-        }
-        ctx.restore();
-      });
+        ctx.fillStyle = "#fde047";
+        ctx.beginPath();
+        ctx.arc(cx, cy, 7.5, 0, Math.PI * 2);
+        ctx.fill();
 
-      ctx.restore();
+        innerOrbits.forEach((orb) => {
+          ctx.save();
+          ctx.strokeStyle = orb.isEarth
+            ? "rgba(56, 189, 248, 0.55)"
+            : "rgba(148, 163, 184, 0.22)";
+          ctx.lineWidth = orb.isEarth ? 1.3 : 0.85;
+          ctx.setLineDash(orb.isEarth ? [] : [3, 4]);
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, orb.r, orb.r * 0.68, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          const ang = orb.isEarth ? earthAngle : (timeSec * orb.speed + orb.r);
+          const px = cx + Math.cos(ang) * orb.r;
+          const py = cy + Math.sin(ang) * orb.r * 0.68;
+
+          ctx.setLineDash([]);
+          ctx.fillStyle = orb.color;
+          ctx.beginPath();
+          ctx.arc(px, py, orb.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        ctx.restore();
+      }
+
+      // Khi quy tụ về Trái Đất: chỉ vẽ quỹ đạo và chuyển động của Mặt Trăng quanh Trái Đất
+      if (syzygyBlend > 0.05) {
+        const moonAlpha = Math.min(1, (syzygyBlend - 0.05) / 0.6);
+        const moonOrbitRx = 56;
+        const moonOrbitRy = 34;
+        const moonAngle = timeSec * 0.55;
+        const mx = cx + Math.cos(moonAngle) * moonOrbitRx;
+        const my = cy + Math.sin(moonAngle) * moonOrbitRy;
+
+        ctx.save();
+        ctx.globalAlpha = moonAlpha;
+
+        ctx.strokeStyle = "rgba(226, 232, 240, 0.35)";
+        ctx.lineWidth = 1.1;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, moonOrbitRx, moonOrbitRy, -0.18, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        const moonGlow = ctx.createRadialGradient(mx, my, 1, mx, my, 11);
+        moonGlow.addColorStop(0, "#f8fafc");
+        moonGlow.addColorStop(0.55, "rgba(203, 213, 225, 0.55)");
+        moonGlow.addColorStop(1, "rgba(203, 213, 225, 0)");
+        ctx.fillStyle = moonGlow;
+        ctx.beginPath();
+        ctx.arc(mx, my, 11, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#e2e8f0";
+        ctx.beginPath();
+        ctx.arc(mx, my, 4.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = "bold 10.5px system-ui, sans-serif";
+        ctx.fillStyle = "#e2e8f0";
+        const moonLabel = lang === "vi" ? "🌕 Mặt Trăng" : lang === "de" ? "🌕 Mond" : lang === "zh" ? "🌕 月球" : lang === "fi" ? "🌕 Kuu" : "🌕 Moon";
+        ctx.fillText(moonLabel, mx + 8, my - 5);
+
+        ctx.restore();
+      }
     }
 
     function drawSiriusTrailAndMilestones(siriusX, siriusY, timeSec) {
@@ -2574,7 +2610,72 @@ const DAILY_ASTRONOMY_EVENTS = {
       setInterval(refreshMatchDayScores, MATCH_DAY_SCORE_MS);
     }
 
-    startScheduleAndScoreAutomation();
+
+    const STAR_KNOWLEDGE_CACHE_KEY = "cosmos_star_knowledge_v1";
+    const STAR_KNOWLEDGE_TTL_MS = 24 * 60 * 60 * 1000;
+
+    function applyRemoteStarKnowledge(rows) {
+      if (!Array.isArray(rows) || !rows.length) return;
+      rows.forEach((row) => {
+        if (!row || !row.star_name) return;
+        const name = String(row.star_name).trim();
+        NASA_STAR_FACTS[name] = {
+          url: row.source_url || NASA_DEFAULT_FACT.url,
+          factEn: row.fact_en || NASA_DEFAULT_FACT.factEn,
+          factVi: row.fact_vi || row.fact_en || NASA_DEFAULT_FACT.factVi,
+          factDe: row.fact_de || row.fact_en || NASA_DEFAULT_FACT.factDe,
+          factZh: row.fact_zh || row.fact_en || NASA_DEFAULT_FACT.factZh,
+          factFi: row.fact_fi || row.fact_en || NASA_DEFAULT_FACT.factFi
+        };
+
+        const existing = STAR_CATALOG.find((s) => s.name.toLowerCase() === name.toLowerCase());
+        if (existing) {
+          if (row.desig) existing.desig = row.desig;
+          if (typeof row.dist_ly === "number") existing.distLy = row.dist_ly;
+          if (typeof row.mag === "number") existing.mag = row.mag;
+          if (row.spectral_type) existing.spectralType = row.spectral_type;
+          if (typeof row.temp_k === "number") existing.tempK = row.temp_k;
+          if (typeof row.mass_solar === "number") existing.massSolar = row.mass_solar;
+          if (typeof row.radius_solar === "number") existing.radiusSolar = row.radius_solar;
+          if (typeof row.luminosity_solar === "number") existing.luminositySolar = row.luminosity_solar;
+          if (row.system_type) existing.systemType = row.system_type;
+          existing.factEn = NASA_STAR_FACTS[name].factEn;
+          existing.factVi = NASA_STAR_FACTS[name].factVi;
+          existing.factDe = NASA_STAR_FACTS[name].factDe;
+          existing.factZh = NASA_STAR_FACTS[name].factZh;
+          existing.factFi = NASA_STAR_FACTS[name].factFi;
+          existing.url = NASA_STAR_FACTS[name].url;
+        }
+      });
+      updatePlanetHud(hoveredMilestone);
+    }
+
+    async function syncStarKnowledgeFromSupabase() {
+      try {
+        const raw = localStorage.getItem(STAR_KNOWLEDGE_CACHE_KEY);
+        if (raw) {
+          const cached = JSON.parse(raw);
+          if (cached && Array.isArray(cached.rows) && (Date.now() - cached.fetchedAt) < STAR_KNOWLEDGE_TTL_MS) {
+            applyRemoteStarKnowledge(cached.rows);
+          }
+        }
+      } catch (_) {}
+
+      try {
+        const { data, error } = await supabaseClient
+          .from("star_knowledge")
+          .select("*")
+          .order("updated_at", { ascending: false })
+          .limit(500);
+        if (!error && Array.isArray(data) && data.length) {
+          applyRemoteStarKnowledge(data);
+          localStorage.setItem(STAR_KNOWLEDGE_CACHE_KEY, JSON.stringify({ fetchedAt: Date.now(), rows: data }));
+        }
+      } catch (_) {}
+    }
+
+        startScheduleAndScoreAutomation();
+    syncStarKnowledgeFromSupabase();
 
 
     resizeCanvas();
