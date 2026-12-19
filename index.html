@@ -2069,7 +2069,7 @@ const DAILY_ASTRONOMY_EVENTS = {
     }
 
     // Thể hiện Hệ Mặt Trời đúng thiên văn: chỉ vẽ khi chưa quy tụ về Trái Đất;
-    // khi quy tụ về Trái Đất (syzygyBlend cao), không có hành tinh nào quay quanh Trái Đất, chỉ có Mặt Trăng.
+    // khi quy tụ về Trái Đất (syzygyBlend cao), chỉ có DUY NHẤT 1 vật thể xoay quanh Trái Đất là Mặt Trăng.
     function drawSolarSystemContext(cx, cy, timeSec) {
       const objNames = getObjectNames();
 
@@ -2128,7 +2128,7 @@ const DAILY_ASTRONOMY_EVENTS = {
         ctx.restore();
       }
 
-      // Khi quy tụ về Trái Đất: chỉ vẽ quỹ đạo và chuyển động của Mặt Trăng quanh Trái Đất
+      // Khi quy tụ về Trái Đất: chỉ vẽ duy nhất quỹ đạo và chuyển động của Mặt Trăng quanh Trái Đất
       if (syzygyBlend > 0.05) {
         const moonAlpha = Math.min(1, (syzygyBlend - 0.05) / 0.6);
         const moonOrbitRx = 56;
@@ -2329,22 +2329,31 @@ const DAILY_ASTRONOMY_EVENTS = {
         }
       });
 
-      // Hành tinh của bạn hội tụ gần Trái Đất theo đúng hướng của nó và dao động nhẹ, không xoay quanh Trái Đất
-      const userAng = Math.atan2(assignedPlanet.normalY, assignedPlanet.normalX);
-      const userSway = Math.sin(driftAngle * 0.6) * 0.04;
-      const syzUserX = Math.cos(userAng + userSway) * 96;
-      const syzUserY = Math.sin(userAng + userSway) * 68;
-      const targetUserX = assignedPlanet.normalX + (syzUserX - assignedPlanet.normalX) * syzygyBlend;
-      const targetUserY = assignedPlanet.normalY + (syzUserY - assignedPlanet.normalY) * syzygyBlend;
+      // Hành tinh của người dùng chỉ hiện ở chế độ ngân hà thường; khi quy tụ về Trái Đất chỉ giữ 1 vệ tinh duy nhất là Mặt Trăng
+      if (syzygyBlend < 0.85) {
+        const userAlpha = 1 - syzygyBlend / 0.85;
+        const userAng = Math.atan2(assignedPlanet.normalY, assignedPlanet.normalX);
+        const userSway = Math.sin(driftAngle * 0.6) * 0.04;
+        const syzUserX = Math.cos(userAng + userSway) * 96;
+        const syzUserY = Math.sin(userAng + userSway) * 68;
+        const targetUserX = assignedPlanet.normalX + (syzUserX - assignedPlanet.normalX) * syzygyBlend;
+        const targetUserY = assignedPlanet.normalY + (syzUserY - assignedPlanet.normalY) * syzygyBlend;
 
-      assignedPlanet.currentX += (targetUserX - assignedPlanet.currentX) * 0.045;
-      assignedPlanet.currentY += (targetUserY - assignedPlanet.currentY) * 0.045;
+        assignedPlanet.currentX += (targetUserX - assignedPlanet.currentX) * 0.045;
+        assignedPlanet.currentY += (targetUserY - assignedPlanet.currentY) * 0.045;
 
+        const upx = cx + assignedPlanet.currentX;
+        const upy = cy + assignedPlanet.currentY;
+        const userHovered = Math.hypot(pointerPos.x - upx, pointerPos.y - upy) < 20;
+
+        ctx.save();
+        ctx.globalAlpha = userAlpha;
+        drawShapedStar(upx, upy, 5.2, assignedPlanet.star.color || "#34d399", "halo-orb", userHovered, now * 0.001);
+        ctx.restore();
+      }
       const upx = cx + assignedPlanet.currentX;
       const upy = cy + assignedPlanet.currentY;
-      const userHovered = Math.hypot(pointerPos.x - upx, pointerPos.y - upy) < 20;
-
-      drawShapedStar(upx, upy, 5.2, assignedPlanet.star.color || "#34d399", "halo-orb", userHovered, now * 0.001);
+      const userHovered = syzygyBlend < 0.85 && Math.hypot(pointerPos.x - upx, pointerPos.y - upy) < 20;
       if (userHovered) {
         ctx.save();
         ctx.font = "bold 11.5px system-ui, sans-serif";
