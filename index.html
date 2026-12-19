@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -588,9 +588,9 @@
   <div class="top-right-lang">
     <span>🌐</span>
     <select id="lang-select" aria-label="Language selector">
+      <option value="en" selected>English</option>
       <option value="vi">Tiếng Việt</option>
       <option value="de">Deutsch</option>
-      <option value="en">English</option>
       <option value="zh">中文 (Tiếng Trung)</option>
       <option value="fi">Suomi (Tiếng Phần Lan)</option>
     </select>
@@ -881,57 +881,11 @@
     ];
 
     const LOCALE = {
-      vi: {
-        entryTitle: "✦ Dải Ngân Hà · Chọn hoặc Gán Vì Sao",
-        entryDesc: "Nhập tên hoặc tên vì sao (nhận diện sao thật như Vega, Altair, Betelgeuse...), hoặc tự gán vì sao ngẫu nhiên rồi rơi xuống hành tinh sao.",
-        entryInputPh: "Nhập tên hoặc tên vì sao...",
-        entryEnter: "Rơi xuống hành tinh sao",
-        entryRand: "🎲 Ngẫu nhiên",
-        topChip: "✦ Dải Ngân Hà · Phóng to / Thu nhỏ (Rê chuột)",
-        zoomIn: "＋ Phóng to ngân hà",
-        zoomOut: "－ Thu nhỏ ngân hà",
-        arrivalOff: "🌏 Trái Đất · Châu Á (Trận FZD)",
-        arrivalOn: "🌏 Trái Đất · Châu Á (Đang tới: BẬT)",
-        driftOn: "⟳ Trôi dạt: Đang quay",
-        driftOff: "❚❚ Trôi dạt: Tạm dừng",
-        reopenEntry: "✦ Đổi tên / Vì sao",
-        planetChip: "🪐 Hành tinh sao & Cột mốc giải đấu (Rê chuột)",
-        sideChip: "📡 Trận đấu tiếp theo FZD & Tín hiệu (Rê chuột)",
-        fzdTitle: "🏓 Trận đấu tiếp theo của Fan Zhendong (Mùa giải 2026)",
-        stepScore: "⚡ Cập nhật tỉ số",
-        quickStarHd: "★ Cập nhật nhanh vì sao / hành tinh",
-        quickPh: "Tên vì sao (vd: Sirius, Vega)...",
-        quickApply: "Gán",
-        hubSirius: "★ Sao Thiên Lang (Sirius)",
-        hubEarth: "🌏 TRÁI ĐẤT (CHÂU Á · PHÍA ĐÔNG) · MỐC TRẬN FZD"
-      },
-      de: {
-        entryTitle: "✦ Milchstraße · Stern wählen oder zuweisen",
-        entryDesc: "Name oder Sternnamen eingeben (z. B. Vega, Altair, Betelgeuse...) oder zufälligen Stern zuweisen und auf den Sternenplaneten fallen.",
-        entryInputPh: "Name oder Sternname...",
-        entryEnter: "Auf Sternenplaneten landen",
-        entryRand: "🎲 Zufall",
-        topChip: "✦ Milchstraße · Zoom Rein/Raus (Hover)",
-        zoomIn: "＋ Galaxie vergrößern",
-        zoomOut: "－ Galaxie verkleinern",
-        arrivalOff: "🌏 Erde · Asien (FZD-Match)",
-        arrivalOn: "🌏 Erde · Asien (Ankunft: AN)",
-        driftOn: "⟳ Drift: Aktiv",
-        driftOff: "❚❚ Drift: Pause",
-        reopenEntry: "✦ Name / Stern ändern",
-        planetChip: "🪐 Sternenplanet & Turnier-Meilensteine (Hover)",
-        sideChip: "📡 Nächstes FZD-Match & Signal (Hover)",
-        fzdTitle: "🏓 Nächstes Match von Fan Zhendong (Saison 2026)",
-        stepScore: "⚡ Ergebnis ändern",
-        quickStarHd: "★ Stern / Planet schnell ändern",
-        quickPh: "Sternname (z. B. Sirius, Vega)...",
-        quickApply: "Setzen",
-        hubSirius: "★ Sirius",
-        hubEarth: "🌏 ERDE (ASIEN · OSTEN) · NÄCHSTES FZD-MATCH"
-      },
       en: {
+        htmlLang: "en",
+        docTitle: "FZD · Sirius Tournaments & Asia Earth Galaxy — 2026",
         entryTitle: "✦ Milky Way · Pick or Assign a Star",
-        entryDesc: "Enter a name or star name (recognizes real stars like Vega, Altair, Betelgeuse...), or auto-assign a random star and drop onto your star planet.",
+        entryDesc: "Enter a name or star name (recognizes real stars like Vega, Altair, Betelgeuse, Arcturus...), or auto-assign a random star and drop onto your star planet.",
         entryInputPh: "Enter name or star name...",
         entryEnter: "Drop onto star planet",
         entryRand: "🎲 Random",
@@ -946,14 +900,173 @@
         planetChip: "🪐 Star Planet & Tournament Milestones (Hover)",
         sideChip: "📡 Next FZD Match & Signal (Hover)",
         fzdTitle: "🏓 Fan Zhendong's Next Match (2026 Season)",
+        fzdSchedulePrefix: "Earth Milestone (Asia)",
         stepScore: "⚡ Update score",
         quickStarHd: "★ Quick star / planet update",
         quickPh: "Star name (e.g. Sirius, Vega)...",
         quickApply: "Assign",
         hubSirius: "★ Sirius",
-        hubEarth: "🌏 EARTH (ASIA · EASTWARD) · FZD NEXT MATCH"
+        hubEarth: "🌏 EARTH (ASIA · EASTWARD) · FZD NEXT MATCH",
+        hubTagPrefix: "🌏 Earth (Asia)",
+        scoreLabel: "Score",
+        planetMetric: (label, starName, dist) => `Planet: ${label} (${starName}) · Distance to Sirius: ${dist} ly`,
+        planetTitleStar: (label, desig, mag) => `Planet ${label} · ${desig} (Mag ${mag})`,
+        planetInfoArrival: "Stars converge near Earth (Asia side) for Fan Zhendong's next match.",
+        planetInfoNormal: "Tournament milestones sit directly along Sirius's light trail. Hover or click a trail marker or star to explore.",
+        planetSource: "Astronomy observation sources: NASA / ESA & Star Catalog",
+        solarEarthLabel: "🌏 Earth · Solar System",
+        userPlanetLabel: (label) => `🪐 ${label}`,
+        disclaimerChip: "ⓘ Disclaimer & Project Notes (Hover)",
+        disclaimerTitle: "ⓘ Disclaimer & Project Notes",
+        disclaimerBody: "This is purely a fan-made project created to practice using AI, with no commercial purpose and no religious, political, or sensitive propaganda. Everything follows common knowledge without distorting history. It receives no sponsorship from any source, and <strong>Fan Zhendong does not sponsor this project</strong>. It was made before bedtime because the author wanted to learn how to build a webpage with Gemini; all ideas come from the author's imagination. If you spot any errors, please share constructive feedback.",
+        disclaimerLink: "Contact & feedback via GitHub (jesuisvani/cosmos-sirius-hub)",
+        modalStarBadge: "Star",
+        modalOtherBadge: "Another user's star",
+        modalMsgPrefix: "Message",
+        modalGreeting: (owner) => `Hello traveler! Let's cheer and follow together.`,
+        modalChatPh: (owner) => `Send a message to ${owner}...`,
+        modalSend: "Send",
+        modalYou: "You",
+        modalGameTitle: "🎮 Mini-game: Orbit Lock",
+        modalGameDesc: (owner) => `Click "Lock Orbit" to score together with ${owner}!`,
+        modalScoreLabel: "Your score",
+        modalLockBtn: "⚡ Lock Orbit",
+        modalAstroBadge: "Star · Astronomy Notes",
+        modalAstroHeading: "Astronomy knowledge:",
+        modalAstroWrite: "Add your own astronomy note:",
+        modalAstroPh: "e.g. Main-sequence stars fuse hydrogen into helium...",
+        modalSave: "Save",
+        modalEmptyNotes: "No extra astronomy notes for this star yet.",
+        modalNotePrefix: "📘",
+        defaultOwnerMsg: (owner) => `Greetings from ${owner}'s star! Let's watch together.`,
+        defaultAstroA: "The Milky Way glows from ionized gas, interstellar dust, and hundreds of billions of stars.",
+        defaultAstroB: "Stars show varied apparent shapes due to optical diffraction, binary systems, or surrounding material."
+      },
+      vi: {
+        htmlLang: "vi",
+        docTitle: "FZD · Giải đấu Thiên Lang & Ngân Hà Trái Đất Châu Á — 2026",
+        entryTitle: "✦ Dải Ngân Hà · Chọn hoặc Gán Vì Sao",
+        entryDesc: "Nhập tên hoặc tên vì sao (nhận diện sao thật như Vega, Altair, Betelgeuse, Arcturus...), hoặc tự gán vì sao ngẫu nhiên rồi rơi xuống hành tinh sao.",
+        entryInputPh: "Nhập tên hoặc tên vì sao...",
+        entryEnter: "Rơi xuống hành tinh sao",
+        entryRand: "🎲 Ngẫu nhiên",
+        topChip: "✦ Dải Ngân Hà · Phóng to / Thu nhỏ (Rê chuột)",
+        zoomIn: "＋ Phóng to ngân hà",
+        zoomOut: "－ Thu nhỏ ngân hà",
+        arrivalOff: "🌏 Trái Đất · Châu Á (Trận FZD)",
+        arrivalOn: "🌏 Trái Đất · Châu Á (Đang tới: BẬT)",
+        driftOn: "⟳ Trôi dạt: Đang quay",
+        driftOff: "❚❚ Trôi dạt: Tạm dừng",
+        reopenEntry: "✦ Đổi tên / Vì sao",
+        planetChip: "🪐 Hành tinh sao & Cột mốc giải đấu (Rê chuột)",
+        sideChip: "📡 Trận đấu tiếp theo FZD & Tín hiệu (Rê chuột)",
+        fzdTitle: "🏓 Trận đấu tiếp theo của Fan Zhendong (Mùa giải 2026)",
+        fzdSchedulePrefix: "Mốc Trái Đất (Châu Á)",
+        stepScore: "⚡ Cập nhật tỉ số",
+        quickStarHd: "★ Cập nhật nhanh vì sao / hành tinh",
+        quickPh: "Tên vì sao (vd: Sirius, Vega)...",
+        quickApply: "Gán",
+        hubSirius: "★ Sao Thiên Lang (Sirius)",
+        hubEarth: "🌏 TRÁI ĐẤT (CHÂU Á · PHÍA ĐÔNG) · MỐC TRẬN FZD",
+        hubTagPrefix: "🌏 Trái Đất (Châu Á)",
+        scoreLabel: "Tỉ số",
+        planetMetric: (label, starName, dist) => `Hành tinh: ${label} (${starName}) · Cách Sirius: ${dist} ly`,
+        planetTitleStar: (label, desig, mag) => `Hành tinh ${label} · ${desig} (Mag ${mag})`,
+        planetInfoArrival: "Các vì sao quy tụ về Trái Đất (mặt Châu Á) cho trận đấu tiếp theo của Fan Zhendong.",
+        planetInfoNormal: "Các dấu mốc giải đấu nằm ngay trên vệt sáng sao chổi của Sao Thiên Lang. Rê chuột qua sao hoặc mốc để xem tên & chi tiết.",
+        planetSource: "Nguồn quan sát thiên văn: NASA / ESA & Catalog Sao",
+        solarEarthLabel: "🌏 Trái Đất · Hệ Mặt Trời",
+        userPlanetLabel: (label) => `🪐 ${label}`,
+        disclaimerChip: "ⓘ Lưu ý & Tuyên bố miễn trừ (Rê chuột)",
+        disclaimerTitle: "ⓘ Tuyên bố miễn trừ trách nhiệm & Ghi chú dự án",
+        disclaimerBody: "Đây chỉ là sản phẩm do người hâm mộ tạo ra để luyện tập cách sử dụng AI, không mang bất cứ mục đích thương mại hay tuyên truyền về tôn giáo, chính trị hay những nội dung gây nhạy cảm. Tất cả tuân theo kiến thức thường thức và không xuyên tạc lịch sử. Dự án không nhận tài trợ từ bất cứ nguồn nào, và <strong>Phàn Chấn Đông (Fan Zhendong) không tài trợ cho dự án này</strong>. Dự án chỉ được làm trước lúc đi ngủ vì tác giả muốn biết cách tạo ra trang web thế nào bằng Gemini; mọi ý tưởng dựa trên trí tưởng tượng của tác giả. Nếu thấy chỗ nào sai, mong các bạn góp ý đóng góp xây dựng.",
+        disclaimerLink: "Liên hệ & góp ý qua GitHub (jesuisvani/cosmos-sirius-hub)",
+        modalStarBadge: "Ngôi sao",
+        modalOtherBadge: "Vì sao của người dùng khác",
+        modalMsgPrefix: "Lời nhắn",
+        modalGreeting: (owner) => `Xin chào lữ khách! Cùng theo dõi và cổ vũ nhé.`,
+        modalChatPh: (owner) => `Gửi lời nhắn tới ${owner}...`,
+        modalSend: "Gửi",
+        modalYou: "Bạn",
+        modalGameTitle: "🎮 Mini-game: Đuổi nhịp quỹ đạo",
+        modalGameDesc: (owner) => `Bấm "Chốt quỹ đạo" để ghi điểm cùng ${owner}!`,
+        modalScoreLabel: "Điểm của bạn",
+        modalLockBtn: "⚡ Chốt quỹ đạo",
+        modalAstroBadge: "Vì sao · Kiến thức thiên văn",
+        modalAstroHeading: "Kiến thức thiên văn:",
+        modalAstroWrite: "Viết thêm kiến thức thiên văn của bạn:",
+        modalAstroPh: "Ví dụ: Sao dãy chính tổng hợp hydro thành heli...",
+        modalSave: "Lưu",
+        modalEmptyNotes: "Chưa có ghi chú thiên văn bổ sung nào cho ngôi sao này.",
+        modalNotePrefix: "📘",
+        defaultOwnerMsg: (owner) => `Chào từ vì sao của ${owner}! Cùng theo dõi nhé.`,
+        defaultAstroA: "Dải ngân hà Milky Way phát sáng từ khí ion hóa, bụi liên sao và hàng trăm tỉ ngôi sao.",
+        defaultAstroB: "Các ngôi sao có hình dạng biểu kiến khác nhau do nhiễu xạ quang học, hệ sao đôi hoặc vật chất bao quanh."
+      },
+      de: {
+        htmlLang: "de",
+        docTitle: "FZD · Sirius-Turniere & Asien-Erde-Galaxie — 2026",
+        entryTitle: "✦ Milchstraße · Stern wählen oder zuweisen",
+        entryDesc: "Name oder Sternnamen eingeben (z. B. Vega, Altair, Betelgeuse, Arcturus...) oder zufälligen Stern zuweisen und auf den Sternenplaneten fallen.",
+        entryInputPh: "Name oder Sternname...",
+        entryEnter: "Auf Sternenplaneten landen",
+        entryRand: "🎲 Zufall",
+        topChip: "✦ Milchstraße · Zoom Rein/Raus (Hover)",
+        zoomIn: "＋ Galaxie vergrößern",
+        zoomOut: "－ Galaxie verkleinern",
+        arrivalOff: "🌏 Erde · Asien (FZD-Match)",
+        arrivalOn: "🌏 Erde · Asien (Ankunft: AN)",
+        driftOn: "⟳ Drift: Aktiv",
+        driftOff: "❚❚ Drift: Pause",
+        reopenEntry: "✦ Name / Stern ändern",
+        planetChip: "🪐 Sternenplanet & Turnier-Meilensteine (Hover)",
+        sideChip: "📡 Nächstes FZD-Match & Signal (Hover)",
+        fzdTitle: "🏓 Nächstes Match von Fan Zhendong (Saison 2026)",
+        fzdSchedulePrefix: "Erd-Meilenstein (Asien)",
+        stepScore: "⚡ Ergebnis ändern",
+        quickStarHd: "★ Stern / Planet schnell ändern",
+        quickPh: "Sternname (z. B. Sirius, Vega)...",
+        quickApply: "Setzen",
+        hubSirius: "★ Sirius",
+        hubEarth: "🌏 ERDE (ASIEN · OSTEN) · NÄCHSTES FZD-MATCH",
+        hubTagPrefix: "🌏 Erde (Asien)",
+        scoreLabel: "Ergebnis",
+        planetMetric: (label, starName, dist) => `Planet: ${label} (${starName}) · Entfernung zu Sirius: ${dist} Lj`,
+        planetTitleStar: (label, desig, mag) => `Planet ${label} · ${desig} (Mag ${mag})`,
+        planetInfoArrival: "Sterne versammeln sich nahe der Erde (Asien) für das nächste Match von Fan Zhendong.",
+        planetInfoNormal: "Turnier-Meilensteine liegen direkt auf der Lichtspur von Sirius. Fahre über einen Marker oder Stern.",
+        planetSource: "Beobachtungsquellen: NASA / ESA & Sternenkatalog",
+        solarEarthLabel: "🌏 Erde · Sonnensystem",
+        userPlanetLabel: (label) => `🪐 ${label}`,
+        disclaimerChip: "ⓘ Hinweis & Haftungsausschluss (Hover)",
+        disclaimerTitle: "ⓘ Haftungsausschluss & Projektnotizen",
+        disclaimerBody: "Dies ist ein reines Fan-Projekt zum Üben im Umgang mit KI – ohne kommerzielle Absicht und ohne religiöse, politische oder sensible Propaganda. Alles folgt dem Allgemeinwissen ohne Geschichtsverfälschung. Es gibt keinerlei Sponsoring, und <strong>Fan Zhendong sponsert dieses Projekt nicht</strong>. Entstanden vor dem Schlafengehen aus Neugier, wie man mit Gemini eine Webseite baut; alle Ideen stammen aus der Fantasie des Autors. Konstruktives Feedback ist willkommen.",
+        disclaimerLink: "Kontakt & Feedback über GitHub (jesuisvani/cosmos-sirius-hub)",
+        modalStarBadge: "Stern",
+        modalOtherBadge: "Stern eines anderen Nutzers",
+        modalMsgPrefix: "Nachricht",
+        modalGreeting: () => `Hallo Reisender! Lass uns gemeinsam mitfiebern.`,
+        modalChatPh: (owner) => `Nachricht an ${owner} senden...`,
+        modalSend: "Senden",
+        modalYou: "Du",
+        modalGameTitle: "🎮 Mini-Spiel: Orbit-Lock",
+        modalGameDesc: (owner) => `Klicke auf „Orbit sperren“, um Punkte mit ${owner} zu sammeln!`,
+        modalScoreLabel: "Deine Punkte",
+        modalLockBtn: "⚡ Orbit sperren",
+        modalAstroBadge: "Stern · Astronomie",
+        modalAstroHeading: "Astronomiewissen:",
+        modalAstroWrite: "Eigene Astronomie-Notiz hinzufügen:",
+        modalAstroPh: "z. B. Hauptreihensterne fusionieren Wasserstoff zu Helium...",
+        modalSave: "Speichern",
+        modalEmptyNotes: "Noch keine zusätzlichen Astronomie-Notizen für diesen Stern.",
+        modalNotePrefix: "📘",
+        defaultOwnerMsg: (owner) => `Grüße von ${owner}s Stern! Lass uns zuschauen.`,
+        defaultAstroA: "Die Milchstraße leuchtet durch ionisiertes Gas, interstellaren Staub und Hunderte Milliarden Sterne.",
+        defaultAstroB: "Sterne zeigen unterschiedliche Formen durch optische Beugung, Doppelsterne oder umgebende Materie."
       },
       zh: {
+        htmlLang: "zh-CN",
+        docTitle: "FZD · 天狼星赛事与亚洲地球星系 — 2026",
         entryTitle: "✦ 银河系 · 选择或分配恒星",
         entryDesc: "输入姓名或恒星名称（支持织女增一 Vega、牛郎星 Altair、参宿四 Betelgeuse 等），或随机分配一颗恒星并降落到你的恒星行星。",
         entryInputPh: "输入姓名或恒星名称...",
@@ -970,14 +1083,51 @@
         planetChip: "🪐 恒星行星与赛事里程碑（悬停）",
         sideChip: "📡 樊振东下一场比赛与信号（悬停）",
         fzdTitle: "🏓 樊振东下一场比赛（2026 赛季）",
+        fzdSchedulePrefix: "地球节点（亚洲）",
         stepScore: "⚡ 更新比分",
         quickStarHd: "★ 快速更新恒星 / 行星",
         quickPh: "恒星名称（如 Sirius、Vega）...",
         quickApply: "分配",
         hubSirius: "★ 天狼星 (Sirius)",
-        hubEarth: "🌏 地球（亚洲 · 东方）· FZD 下一场赛事"
+        hubEarth: "🌏 地球（亚洲 · 东方）· FZD 下一场赛事",
+        hubTagPrefix: "🌏 地球（亚洲）",
+        scoreLabel: "比分",
+        planetMetric: (label, starName, dist) => `行星：${label} (${starName}) · 距天狼星：${dist} 光年`,
+        planetTitleStar: (label, desig, mag) => `行星 ${label} · ${desig} (星等 ${mag})`,
+        planetInfoArrival: "群星向地球（亚洲一侧）汇聚，迎接樊振东的下一场比赛。",
+        planetInfoNormal: "赛事里程碑位于天狼星光迹之上，悬停或点击即可查看。",
+        planetSource: "天文观测来源：NASA / ESA 与星表",
+        solarEarthLabel: "🌏 地球 · 太阳系",
+        userPlanetLabel: (label) => `🪐 ${label}`,
+        disclaimerChip: "ⓘ 免责声明与说明（悬停）",
+        disclaimerTitle: "ⓘ 免责声明与项目说明",
+        disclaimerBody: "这只是粉丝为练习使用 AI 而制作的个人作品，无任何商业目的，也不涉及宗教、政治或敏感宣传；内容遵循常识，不篡改历史。本项目无任何赞助，<strong>樊振东并未赞助本项目</strong>。这是作者睡前想了解如何用 Gemini 制作网页而做的，创意均源于想象。如有错漏，欢迎提出建设性意见。",
+        disclaimerLink: "通过 GitHub 联系与反馈 (jesuisvani/cosmos-sirius-hub)",
+        modalStarBadge: "恒星",
+        modalOtherBadge: "其他用户的恒星",
+        modalMsgPrefix: "留言",
+        modalGreeting: () => `你好旅人！一起关注并加油吧。`,
+        modalChatPh: (owner) => `给 ${owner} 发送留言...`,
+        modalSend: "发送",
+        modalYou: "你",
+        modalGameTitle: "🎮 小游戏：锁定轨道",
+        modalGameDesc: (owner) => `点击“锁定轨道”与 ${owner} 一起得分！`,
+        modalScoreLabel: "你的得分",
+        modalLockBtn: "⚡ 锁定轨道",
+        modalAstroBadge: "恒星 · 天文知识",
+        modalAstroHeading: "天文知识：",
+        modalAstroWrite: "添加你的天文笔记：",
+        modalAstroPh: "例如：主序星将氢聚变为氦……",
+        modalSave: "保存",
+        modalEmptyNotes: "这颗恒星还没有额外的天文笔记。",
+        modalNotePrefix: "📘",
+        defaultOwnerMsg: (owner) => `来自 ${owner} 恒星的问候！一起看比赛吧。`,
+        defaultAstroA: "银河系因电离气体、星际尘埃和数千亿颗恒星而发光。",
+        defaultAstroB: "恒星因光学衍射、双星系统或周围物质而呈现不同视在形态。"
       },
       fi: {
+        htmlLang: "fi",
+        docTitle: "FZD · Sirius-turnaukset & Aasian Maa-galaksi — 2026",
         entryTitle: "✦ Linnunrata · Valitse tai määritä tähti",
         entryDesc: "Syötä nimi tai tähden nimi (tunnistaa mm. Vegan, Altairin, Betelgeusen) tai arvo tähti ja laskeudu tähtiplaneetallesi.",
         entryInputPh: "Syötä nimi tai tähden nimi...",
@@ -994,12 +1144,47 @@
         planetChip: "🪐 Tähtiplaneetta & Turnausvirstanpylväät (Vie hiiri)",
         sideChip: "📡 FZD:n seuraava ottelu & Signaali (Vie hiiri)",
         fzdTitle: "🏓 Fan Zhendongin seuraava ottelu (Kausi 2026)",
+        fzdSchedulePrefix: "Maan virstanpylväs (Aasia)",
         stepScore: "⚡ Päivitä tulos",
         quickStarHd: "★ Päivitä tähti / planeetta nopeasti",
         quickPh: "Tähden nimi (esim. Sirius, Vega)...",
         quickApply: "Aseta",
         hubSirius: "★ Sirius",
-        hubEarth: "🌏 MAA (AASIA · ITÄ) · FZD SEURAAVA OTTELU"
+        hubEarth: "🌏 MAA (AASIA · ITÄ) · FZD SEURAAVA OTTELU",
+        hubTagPrefix: "🌏 Maa (Aasia)",
+        scoreLabel: "Tulos",
+        planetMetric: (label, starName, dist) => `Planeetta: ${label} (${starName}) · Etäisyys Siriukseen: ${dist} vv`,
+        planetTitleStar: (label, desig, mag) => `Planeetta ${label} · ${desig} (Mag ${mag})`,
+        planetInfoArrival: "Tähdet kokoontuvat Maan (Aasian) lähelle Fan Zhendongin seuraavaa ottelua varten.",
+        planetInfoNormal: "Turnausvirstanpylväät ovat Siriuksen valovanan varrella. Vie hiiri tai klikkaa.",
+        planetSource: "Havaintolähteet: NASA / ESA & Tähtiluettelo",
+        solarEarthLabel: "🌏 Maa · Aurinkokunta",
+        userPlanetLabel: (label) => `🪐 ${label}`,
+        disclaimerChip: "ⓘ Vastuuvapaus & Muistiinpanot (Vie hiiri)",
+        disclaimerTitle: "ⓘ Vastuuvapauslauseke & Projektin tiedot",
+        disclaimerBody: "Tämä on faniprojekti, joka on tehty tekoälyn käytön harjoitteluun – ilman kaupallista tarkoitusta tai uskonnollista, poliittista tai arkaluonteista propagandaa. Kaikki noudattaa yleistietoa vääristämättä historiaa. Projektilla ei ole sponsoria, eikä <strong>Fan Zhendong sponsoroi tätä projektia</strong>. Se tehtiin ennen nukkumaanmenoa halusta oppia tekemään verkkosivu Geminillä; ideat perustuvat tekijän mielikuvitukseen. Rakentava palaute on tervetullutta.",
+        disclaimerLink: "Yhteys ja palaute GitHubin kautta (jesuisvani/cosmos-sirius-hub)",
+        modalStarBadge: "Tähti",
+        modalOtherBadge: "Toisen käyttäjän tähti",
+        modalMsgPrefix: "Viesti",
+        modalGreeting: () => `Hei matkaaja! Seurataan ja kannustetaan yhdessä.`,
+        modalChatPh: (owner) => `Lähetä viesti käyttäjälle ${owner}...`,
+        modalSend: "Lähetä",
+        modalYou: "Sinä",
+        modalGameTitle: "🎮 Minipeli: Radan lukitus",
+        modalGameDesc: (owner) => `Paina „Lukitse rata“ kerätäksesi pisteitä yhdessä käyttäjän ${owner} kanssa!`,
+        modalScoreLabel: "Pisteesi",
+        modalLockBtn: "⚡ Lukitse rata",
+        modalAstroBadge: "Tähti · Tähtitiede",
+        modalAstroHeading: "Tähtitietoa:",
+        modalAstroWrite: "Lisää oma tähtitieteellinen muistiinpano:",
+        modalAstroPh: "esim. Pääsarjan tähdet fuusioivat vetyä heliumiksi...",
+        modalSave: "Tallenna",
+        modalEmptyNotes: "Tälle tähdelle ei ole vielä lisämuistiinpanoja.",
+        modalNotePrefix: "📘",
+        defaultOwnerMsg: (owner) => `Terveiset tähdeltä ${owner}! Seurataan yhdessä.`,
+        defaultAstroA: "Linnunrata hehkuu ionisoituneen kaasun, tähtienvälisen pölyn ja satojen miljardien tähtien ansiosta.",
+        defaultAstroB: "Tähdillä on eri näennäismuotoja optisen diffraktion, kaksoistähtien tai ympäröivän aineen vuoksi."
       }
     };
 
@@ -1037,7 +1222,7 @@
       };
     });
 
-    let lang = "vi";
+    let lang = "en";
     let galaxyZoom = 1.0;
     let isEarthArrival = false;
     let syzygyBlend = 0;
@@ -1115,32 +1300,35 @@
     }
 
     function updatePlanetHud(milestoneDetail) {
+      const t = getText();
       const s = assignedPlanet.star;
       const dist = computeDistanceToSirius();
       document.getElementById("planet-distance-metric").textContent =
-        `Hành tinh: ${assignedPlanet.label} (${s.name}) · Cách Sirius: ${dist} ly`;
+        t.planetMetric(assignedPlanet.label, s.name, dist);
 
       if (milestoneDetail) {
         document.getElementById("planet-card-title").textContent = milestoneDetail.trailTitle;
         document.getElementById("planet-card-info").textContent = localizedNote(milestoneDetail);
       } else {
         document.getElementById("planet-card-title").textContent =
-          `Hành tinh ${assignedPlanet.label} · ${s.desig} (Mag ${s.mag})`;
+          t.planetTitleStar(assignedPlanet.label, s.desig, s.mag);
         document.getElementById("planet-card-info").textContent = isEarthArrival
-          ? "Các vì sao quy tụ về Trái Đất (mặt Châu Á) cho trận đấu tiếp theo của Fan Zhendong."
-          : "Các dấu mốc giải đấu nằm ngay trên vệt sáng sao chổi của Sao Thiên Lang. Rê chuột qua sao hoặc mốc để xem tên & chi tiết.";
+          ? t.planetInfoArrival
+          : t.planetInfoNormal;
       }
 
       document.getElementById("planet-funfact-text").textContent = localizedFact(s);
+      document.getElementById("planet-source-link").textContent = t.planetSource;
       document.getElementById("planet-source-link").href = s.url;
     }
 
     function updateMatchesUi() {
+      const t = getText();
       const m = FZD_SEASON_MATCHES[selectedMatchIndex] || FZD_SEASON_MATCHES[0];
       document.getElementById("fzd-next-schedule").textContent =
-        `Mốc Trái Đất (Châu Á): ${m.datetime} · ${m.match} (${m.league})`;
+        `${t.fzdSchedulePrefix}: ${m.datetime} · ${m.match} (${m.league})`;
       document.getElementById("hub-match-tag").textContent =
-        `🌏 Trái Đất (Châu Á) · ${m.datetime} · ${m.match} · Tỉ số: ${m.score}`;
+        `${t.hubTagPrefix} · ${m.datetime} · ${m.match} · ${t.scoreLabel}: ${m.score}`;
 
       const sel = document.getElementById("signal-match-select");
       const list = document.getElementById("signal-match-list");
@@ -1163,6 +1351,13 @@
 
     function applyLanguageUi() {
       const t = getText();
+      document.documentElement.lang = t.htmlLang;
+      document.title = t.docTitle;
+      document.getElementById("disclaimer-chip").textContent = t.disclaimerChip;
+      document.getElementById("disclaimer-title").textContent = t.disclaimerTitle;
+      document.getElementById("disclaimer-body").innerHTML = t.disclaimerBody;
+      const dLink = document.querySelector(".disclaimer-hover-hud .ext-link");
+      if (dLink) dLink.textContent = t.disclaimerLink;
       document.getElementById("entry-title").textContent = t.entryTitle;
       document.getElementById("entry-desc").textContent = t.entryDesc;
       document.getElementById("entry-name-input").placeholder = t.entryInputPh;
@@ -1209,26 +1404,27 @@
       const body = document.getElementById("modalBody");
       modal.classList.add("open");
 
+      const t = getText();
       if (starObj.owner) {
-        badge.textContent = "Vì sao của người dùng khác";
+        badge.textContent = t.modalOtherBadge;
         title.textContent = `★ ${starObj.owner} — ${starObj.name}`;
         body.innerHTML = `
           <p style="font-size: 13px; color: var(--muted); margin-bottom: 8px;">
-            Lời nhắn: "${escapeHtml(starObj.message)}"
+            ${escapeHtml(t.modalMsgPrefix)}: "${escapeHtml(starObj.message)}"
           </p>
           <div class="chat-log" id="starChatLog">
-            <div class="chat-msg"><strong>${escapeHtml(starObj.owner)}:</strong> Xin chào lữ khách! Cùng theo dõi và cổ vũ nhé.</div>
+            <div class="chat-msg"><strong>${escapeHtml(starObj.owner)}:</strong> ${escapeHtml(t.modalGreeting(starObj.owner))}</div>
           </div>
           <div class="row-flex">
-            <input id="chatInput" type="text" placeholder="Gửi lời nhắn tới ${escapeHtml(starObj.owner)}..." />
-            <button id="sendChatBtn" class="primary" type="button">Gửi</button>
+            <input id="chatInput" type="text" placeholder="${escapeHtml(t.modalChatPh(starObj.owner))}" />
+            <button id="sendChatBtn" class="primary" type="button">${escapeHtml(t.modalSend)}</button>
           </div>
           <div class="game-box">
-            <div style="font-weight: 600; color: var(--gold); margin-bottom: 6px;">🎮 Mini-game: Đuổi nhịp quỹ đạo</div>
-            <p style="margin-bottom: 8px;">Bấm "Chốt quỹ đạo" để ghi điểm cùng ${escapeHtml(starObj.owner)}!</p>
+            <div style="font-weight: 600; color: var(--gold); margin-bottom: 6px;">${escapeHtml(t.modalGameTitle)}</div>
+            <p style="margin-bottom: 8px;">${escapeHtml(t.modalGameDesc(starObj.owner))}</p>
             <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span>Điểm của bạn: <strong id="miniGameScore">0</strong></span>
-              <button id="playMiniGameBtn" type="button">⚡ Chốt quỹ đạo</button>
+              <span>${escapeHtml(t.modalScoreLabel)}: <strong id="miniGameScore">0</strong></span>
+              <button id="playMiniGameBtn" type="button">${escapeHtml(t.modalLockBtn)}</button>
             </div>
           </div>
         `;
@@ -1243,7 +1439,7 @@
         const sendMsg = () => {
           const txt = chatInput.value.trim();
           if (!txt) return;
-          chatLog.innerHTML += `<div class="chat-msg" style="background: rgba(251,191,36,0.14);"><strong>Bạn:</strong> ${escapeHtml(txt)}</div>`;
+          chatLog.innerHTML += `<div class="chat-msg" style="background: rgba(251,191,36,0.14);"><strong>${escapeHtml(t.modalYou)}:</strong> ${escapeHtml(txt)}</div>`;
           chatInput.value = "";
           chatLog.scrollTop = chatLog.scrollHeight;
         };
@@ -1257,24 +1453,24 @@
           miniGameScoreEl.textContent = String(gameScore);
         });
       } else {
-        badge.textContent = "Vì sao · Kiến thức thiên văn";
+        badge.textContent = t.modalAstroBadge;
         title.textContent = `✦ ${starObj.name}`;
         const renderNotesList = () =>
           starObj.userNotes.length
-            ? starObj.userNotes.map((n) => `<div class="astro-item">📘 ${escapeHtml(n)}</div>`).join("")
-            : `<div class="astro-item" style="color: var(--muted);">Chưa có ghi chú thiên văn bổ sung nào cho ngôi sao này.</div>`;
+            ? starObj.userNotes.map((n) => `<div class="astro-item">${escapeHtml(t.modalNotePrefix)} ${escapeHtml(n)}</div>`).join("")
+            : `<div class="astro-item" style="color: var(--muted);">${escapeHtml(t.modalEmptyNotes)}</div>`;
 
         body.innerHTML = `
           <div class="meta-box">
-            <strong>Kiến thức thiên văn:</strong>
+            <strong>${escapeHtml(t.modalAstroHeading)}</strong>
             <p style="margin-top: 4px; color: #dbeafe;">${escapeHtml(starObj.astroNote)}</p>
           </div>
           <div style="margin-top: 10px; font-size: 12.5px; font-weight: 600; color: var(--sirius);">
-            Viết thêm kiến thức thiên văn của bạn:
+            ${escapeHtml(t.modalAstroWrite)}
           </div>
           <div class="row-flex" style="margin-top: 6px;">
-            <input id="astroInput" type="text" placeholder="Ví dụ: Sao dãy chính tổng hợp hydro thành heli..." />
-            <button id="saveAstroBtn" class="primary" type="button">Lưu</button>
+            <input id="astroInput" type="text" placeholder="${escapeHtml(t.modalAstroPh)}" />
+            <button id="saveAstroBtn" class="primary" type="button">${escapeHtml(t.modalSave)}</button>
           </div>
           <div class="astro-list" id="astroNotesList">${renderNotesList()}</div>
         `;
@@ -1552,7 +1748,7 @@
         if (orb.isEarth && syzygyBlend > 0.35) {
           ctx.font = "bold 10.5px system-ui, sans-serif";
           ctx.fillStyle = "#7dd3fc";
-          ctx.fillText("🌏 Trái Đất · Hệ Mặt Trời", px + 8, py - 6);
+          ctx.fillText(getText().solarEarthLabel, px + 8, py - 6);
         }
         ctx.restore();
       });
@@ -1737,7 +1933,7 @@
       if (userHovered) {
         ctx.save();
         ctx.font = "bold 11.5px system-ui, sans-serif";
-        const uLabel = `🪐 ${assignedPlanet.label}`;
+        const uLabel = getText().userPlanetLabel(assignedPlanet.label);
         const uw = ctx.measureText(uLabel).width;
         ctx.fillStyle = "rgba(8, 14, 34, 0.92)";
         ctx.fillRect(upx + 11, upy - 18, uw + 10, 18);
